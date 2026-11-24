@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "run_id": "267904ed-ea39-4b8d-ae05-d02c3e068dc4",
+  "mode": "pilot",
+  "sources": [
+    "n8n",
+    "ghsa"
+  ],
+  "resume": false,
+  "started_at_utc": "2026-11-22T06:39:22Z",
+  "finished_at_utc": "2026-11-22T06:39:52Z",
+  "python_version": "3.8.3",
+  "cli_args": [
+    "--mode",
+    "pilot",
+    "--sources",
+    "n8n,ghsa"
+  ],
+  "git": {
+    "commit_sha": "eb08dac65165ac9bf5f70fc32986efc12906b9ff",
+    "dirty": true
+  },
+  "config_path": "configs/fetch_config.json",
+  "config_sha256": "63324974685e00c8520e476b09905196ce21ffa4221eb0f91088e24220e9505b",
+  "manifest_file_count": 89,
+  "corpus_root_sha256": "770ba2cc9fd48be04d2aeebdec3a45f888eb3c25e19b2aec57286ff880849571",
+  "source_stats": {
+    "n8n": {
+      "search_requests": 2,
+      "search_succeeded": 2,
+      "search_failed": 0,
+      "discovered_unique_ids": 48,
+      "probe_ids_status": {
+        "7011": "fetched_200",
+        "9638": "fetched_200",
+        "2612": "fetched_200",
+        "3090": "fetched_200",
+        "11848": "fetched_200",
+        "9849": "fetched_200",
+        "8266": "fetched_200",
+        "10953": "fetched_200"
+      },
+      "workflows_attempted": 40,
+      "workflows_fetched_new": 40,
+      "workflows_skipped_cached": 0,
+      "workflows_failed_404": 0,
+      "workflows_failed_other": 0,
+      "errors": [],
+      "target_workflow_count": 40
+    },
+    "ghsa": {
+      "authenticated": false,
+      "probe_ids_status": {
+        "GHSA-93xw-j965-9mx3": "fetched_200",
+        "GHSA-hv85-774v-26fg": "fetched_200",
+        "GHSA-67q9-58vj-32qx": "fetched_200"
+      },
+      "package_queries_attempted": 2,
+      "package_queries_succeeded": 2,
+      "package_queries_failed": 0,
+      "advisories_saved_new": 45,
+      "advisories_skipped_cached": 0,
+      "advisories_unique_total": 45,
+      "rate_limit_limit": "60",
+      "rate_limit_remaining": "55",
+      "errors": []
+    }
+  }
+}

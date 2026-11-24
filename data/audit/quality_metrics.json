@@ -1,0 +1,580 @@
+{
+  "generated_at_utc": "2026-11-22T06:40:00Z",
+  "fetch_run_id": "267904ed-ea39-4b8d-ae05-d02c3e068dc4",
+  "fetch_mode": "pilot",
+  "corpus_root_sha256": "770ba2cc9fd48be04d2aeebdec3a45f888eb3c25e19b2aec57286ff880849571",
+  "n8n_funnel": {
+    "discovered_unique_ids": 48,
+    "target_fetch_count": 40,
+    "parsed_valid_json": 40,
+    "has_executable_nodes": 40,
+    "has_ai_node": 40,
+    "has_agent_node": 36,
+    "is_multi_tool_agent": 39,
+    "exact_unique_all": 40,
+    "exact_unique_multi_tool_agent": 39
+  },
+  "n8n_integrity": {
+    "workflows_with_dangling_edges": 0,
+    "workflows_with_cycles": 4,
+    "exact_duplicate_groups": 0,
+    "near_duplicate_groups": 0,
+    "unique_node_types": 89,
+    "node_types_covering_80pct_instances": 32,
+    "potential_secret_findings": []
+  },
+  "n8n_trimodal_profile": {
+    "m1_exec_nodes": {
+      "count": 40,
+      "min": 6,
+      "p25": 12,
+      "p50": 19,
+      "p75": 22,
+      "p90": 38,
+      "max": 72,
+      "mean": 20.07
+    },
+    "m1_explicit_edges": {
+      "count": 40,
+      "min": 5,
+      "p25": 10,
+      "p50": 17,
+      "p75": 23,
+      "p90": 36,
+      "max": 79,
+      "mean": 19.5
+    },
+    "m1_agent_ai_tool_degree": {
+      "count": 36,
+      "min": 0,
+      "p25": 1,
+      "p50": 2,
+      "p75": 4,
+      "p90": 7,
+      "max": 9,
+      "mean": 2.58
+    },
+    "m1_sticky_notes": {
+      "count": 40,
+      "min": 0,
+      "p25": 4,
+      "p50": 5,
+      "p75": 7,
+      "p90": 8,
+      "max": 24,
+      "mean": 5.9
+    },
+    "m2_prompt_chars": {
+      "count": 40,
+      "min": 102,
+      "p25": 824,
+      "p50": 1971,
+      "p75": 4039,
+      "p90": 5825,
+      "max": 7226,
+      "mean": 2590.8
+    },
+    "m2_has_custom_system_prompt_count": 30,
+    "m2_has_custom_system_prompt_among_agents": 30,
+    "m2_non_english_hint_count": 0,
+    "m3_uses_from_ai_count": 22,
+    "m3_dynamic_sink_param_wf_count": 22,
+    "m3_from_ai_sink_param_wf_count": 8,
+    "m3_has_declared_creds_count": 34,
+    "top_20_node_types": [
+      [
+        "n8n-nodes-base.httpRequest",
+        65
+      ],
+      [
+        "n8n-nodes-base.set",
+        60
+      ],
+      [
+        "@n8n/n8n-nodes-langchain.agent",
+        48
+      ],
+      [
+        "n8n-nodes-base.googleSheets",
+        42
+      ],
+      [
+        "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        33
+      ],
+      [
+        "n8n-nodes-base.code",
+        29
+      ],
+      [
+        "n8n-nodes-base.wait",
+        26
+      ],
+      [
+        "n8n-nodes-base.if",
+        23
+      ],
+      [
+        "n8n-nodes-base.gmail",
+        21
+      ],
+      [
+        "@n8n/n8n-nodes-langchain.mcpClientTool",
+        20
+      ],
+      [
+        "n8n-nodes-base.httpRequestTool",
+        20
+      ],
+      [
+        "n8n-nodes-base.telegram",
+        19
+      ],
+      [
+        "@n8n/n8n-nodes-langchain.toolWorkflow",
+        19
+      ],
+      [
+        "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        17
+      ],
+      [
+        "@n8n/n8n-nodes-langchain.outputParserStructured",
+        17
+      ],
+      [
+        "n8n-nodes-base.googleCalendarTool",
+        16
+      ],
+      [
+        "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        14
+      ],
+      [
+        "n8n-nodes-base.merge",
+        14
+      ],
+      [
+        "n8n-nodes-base.slack",
+        13
+      ],
+      [
+        "n8n-nodes-base.googleSheetsTool",
+        13
+      ]
+    ],
+    "node_role_distribution": [
+      [
+        "data_connector",
+        167
+      ],
+      [
+        "flow_control",
+        160
+      ],
+      [
+        "ai_tool",
+        153
+      ],
+      [
+        "http_webhook",
+        65
+      ],
+      [
+        "llm_model",
+        56
+      ],
+      [
+        "trigger",
+        48
+      ],
+      [
+        "ai_agent",
+        48
+      ],
+      [
+        "ai_chain_or_llm",
+        38
+      ],
+      [
+        "code_exec",
+        29
+      ],
+      [
+        "ai_parser",
+        20
+      ],
+      [
+        "ai_memory",
+        19
+      ]
+    ],
+    "top_20_credential_types": [
+      [
+        "openAiApi",
+        19
+      ],
+      [
+        "googleSheetsOAuth2Api",
+        12
+      ],
+      [
+        "gmailOAuth2",
+        10
+      ],
+      [
+        "googlePalmApi",
+        9
+      ],
+      [
+        "telegramApi",
+        9
+      ],
+      [
+        "httpHeaderAuth",
+        6
+      ],
+      [
+        "googleCalendarOAuth2Api",
+        5
+      ],
+      [
+        "slackApi",
+        3
+      ],
+      [
+        "blotatoApi",
+        3
+      ],
+      [
+        "googleDriveOAuth2Api",
+        3
+      ],
+      [
+        "httpBearerAuth",
+        3
+      ],
+      [
+        "notionApi",
+        3
+      ],
+      [
+        "openRouterApi",
+        3
+      ],
+      [
+        "postgres",
+        3
+      ],
+      [
+        "perplexityApi",
+        2
+      ],
+      [
+        "googleApi",
+        2
+      ],
+      [
+        "googleTasksOAuth2Api",
+        2
+      ],
+      [
+        "whatsAppTriggerApi",
+        2
+      ],
+      [
+        "uploadPostApi",
+        2
+      ],
+      [
+        "clickUpApi",
+        1
+      ]
+    ]
+  },
+  "prelim_draft_probes": {
+    "n8n": [
+      {
+        "workflow_id": "7011",
+        "fetch_status": "fetched_200",
+        "live_name": "Ai-powered email inbox manager with GPT-4, Gmail, and Slack integration",
+        "views": 1909,
+        "exec_nodes": 21,
+        "ai_tools": 0,
+        "has_sys_prompt": false,
+        "from_ai_exprs": 0,
+        "dynamic_sinks": 0,
+        "multi_tool_agent": false
+      },
+      {
+        "workflow_id": "9638",
+        "fetch_status": "fetched_200",
+        "live_name": "Automated email digest from Gmail to Slack with GPT-4o summary",
+        "views": 250,
+        "exec_nodes": 10,
+        "ai_tools": 0,
+        "has_sys_prompt": true,
+        "from_ai_exprs": 0,
+        "dynamic_sinks": 0,
+        "multi_tool_agent": true
+      },
+      {
+        "workflow_id": "2612",
+        "fetch_status": "fetched_200",
+        "live_name": "AI agent to chat with Supabase/PostgreSQL DB",
+        "views": 19211,
+        "exec_nodes": 6,
+        "ai_tools": 3,
+        "has_sys_prompt": true,
+        "from_ai_exprs": 2,
+        "dynamic_sinks": 2,
+        "multi_tool_agent": true
+      },
+      {
+        "workflow_id": "3090",
+        "fetch_status": "fetched_200",
+        "live_name": "✨📊Multi-AI agent chatbot for Postgres/Supabase DB and QuickCharts + tool router",
+        "views": 13441,
+        "exec_nodes": 19,
+        "ai_tools": 5,
+        "has_sys_prompt": true,
+        "from_ai_exprs": 3,
+        "dynamic_sinks": 3,
+        "multi_tool_agent": true
+      },
+      {
+        "workflow_id": "11848",
+        "fetch_status": "fetched_200",
+        "live_name": "Provision new hires in Google Workspace, Slack, Notion, Gmail and Sheets with AI",
+        "views": 119,
+        "exec_nodes": 18,
+        "ai_tools": 0,
+        "has_sys_prompt": true,
+        "from_ai_exprs": 0,
+        "dynamic_sinks": 1,
+        "multi_tool_agent": true
+      },
+      {
+        "workflow_id": "9849",
+        "fetch_status": "fetched_200",
+        "live_name": "Automate Google Meet notes with GPT-4.1-mini, Notion, Slack & Gmail distribution",
+        "views": 865,
+        "exec_nodes": 20,
+        "ai_tools": 0,
+        "has_sys_prompt": false,
+        "from_ai_exprs": 0,
+        "dynamic_sinks": 2,
+        "multi_tool_agent": true
+      },
+      {
+        "workflow_id": "8266",
+        "fetch_status": "fetched_200",
+        "live_name": "Create AI intelligence briefs from newsletters with Gemini, Slack, and Notion",
+        "views": 407,
+        "exec_nodes": 15,
+        "ai_tools": 1,
+        "has_sys_prompt": true,
+        "from_ai_exprs": 1,
+        "dynamic_sinks": 0,
+        "multi_tool_agent": true
+      },
+      {
+        "workflow_id": "10953",
+        "fetch_status": "fetched_200",
+        "live_name": "Create free Slack Pro alternative with AI summaries & Google Drive archiving",
+        "views": 119,
+        "exec_nodes": 14,
+        "ai_tools": 2,
+        "has_sys_prompt": true,
+        "from_ai_exprs": 3,
+        "dynamic_sinks": 0,
+        "multi_tool_agent": true
+      }
+    ],
+    "ghsa": [
+      {
+        "ghsa_id": "GHSA-93xw-j965-9mx3",
+        "fetch_status": "fetched_200",
+        "cve_id": "CVE-2026-77258",
+        "severity": "high",
+        "has_patch_link": true,
+        "summary": "MCP Atlassian: Arbitrary file read/exfiltration via upload_attachment missing validate_safe_path()"
+      },
+      {
+        "ghsa_id": "GHSA-hv85-774v-26fg",
+        "fetch_status": "fetched_200",
+        "cve_id": null,
+        "severity": "high",
+        "has_patch_link": false,
+        "summary": "auth-fetch-mcp: SSRF and disk exfiltration via unvalidated auth_fetch and download_media URLs"
+      },
+      {
+        "ghsa_id": "GHSA-67q9-58vj-32qx",
+        "fetch_status": "fetched_200",
+        "cve_id": "CVE-2026-30856",
+        "severity": "medium",
+        "has_patch_link": false,
+        "summary": "WeKnora Vulnerable to Tool Execution Hijacking via Ambigous Naming Convention In MCP client and Indirect Prompt Injectio"
+      }
+    ]
+  },
+  "ghsa_feasibility": {
+    "api_records_total": 45,
+    "huntr_unverified_seeds": 2,
+    "ghsa_only_no_cve_count": 4,
+    "ghsa_only_no_cve_pct": "8.9%",
+    "has_patch_link_count": 17,
+    "has_patch_link_pct": "37.8%",
+    "severity_distribution": {
+      "medium": 25,
+      "high": 11,
+      "low": 3,
+      "critical": 6
+    },
+    "top_packages": [
+      [
+        "npm:n8n",
+        64
+      ],
+      [
+        "pip:langchain",
+        15
+      ],
+      [
+        "npm:langchain",
+        3
+      ],
+      [
+        "pip:langchain-community",
+        2
+      ],
+      [
+        "npm:@langchain/core",
+        2
+      ],
+      [
+        "pip:langsmith",
+        1
+      ],
+      [
+        "npm:langsmith",
+        1
+      ],
+      [
+        "pip:langchain-classic",
+        1
+      ],
+      [
+        "go:github.com/Tencent/WeKnora",
+        1
+      ],
+      [
+        "pip:mcp-atlassian",
+        1
+      ],
+      [
+        "pip:numexpr",
+        1
+      ],
+      [
+        "pip:langchain-anthropic",
+        1
+      ],
+      [
+        "pip:langchain-core",
+        1
+      ],
+      [
+        "npm:auth-fetch-mcp",
+        1
+      ]
+    ],
+    "ecosystem_tags": [
+      [
+        "n8n",
+        25
+      ],
+      [
+        "rce_or_exec",
+        24
+      ],
+      [
+        "langchain",
+        17
+      ],
+      [
+        "prompt_injection",
+        8
+      ],
+      [
+        "exfiltration",
+        7
+      ],
+      [
+        "rag",
+        6
+      ],
+      [
+        "agent",
+        6
+      ],
+      [
+        "ssrf",
+        5
+      ],
+      [
+        "mcp",
+        5
+      ]
+    ],
+    "top_cwes": [
+      [
+        "CWE-918",
+        6
+      ],
+      [
+        "CWE-94",
+        6
+      ],
+      [
+        "CWE-22",
+        6
+      ],
+      [
+        "CWE-862",
+        5
+      ],
+      [
+        "CWE-74",
+        5
+      ],
+      [
+        "CWE-89",
+        4
+      ],
+      [
+        "CWE-863",
+        3
+      ],
+      [
+        "CWE-502",
+        2
+      ],
+      [
+        "CWE-306",
+        1
+      ],
+      [
+        "CWE-400",
+        1
+      ]
+    ]
+  },
+  "quality_gates": {
+    "stage1_audit_hash_present": true,
+    "n8n_parse_success_ge_99pct": true,
+    "n8n_nonzero_multi_tool_agents": true,
+    "ghsa_nonzero_api_records": true,
+    "zero_unhandled_parse_errors": true
+  }
+}

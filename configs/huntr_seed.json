@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "note": "Curated non-scraping manifest for Huntr advisories cited in the preliminary draft. Verification status is explicitly tracked so unverified entries are never mistaken for verified API records.",
+  "advisories": [
+    {
+      "advisory_id": "Huntr-a2c2c0f6",
+      "source": "huntr_seed",
+      "cited_in_prelim_draft": true,
+      "draft_description": "Dify RAG Poisoning (cited under P2_INTEGRITY_HIJACK in prelim charter Section 6)",
+      "verification_status": "pending_manual_check"
+    },
+    {
+      "advisory_id": "Huntr-fe3226b2",
+      "source": "huntr_seed",
+      "cited_in_prelim_draft": true,
+      "draft_description": "Dify MCP SSRF (cited under P3_DIRECT_EXFILTRATION in prelim charter Section 6)",
+      "verification_status": "pending_manual_check"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# macOS & Office temporary lock files
+.DS_Store
+~$*
+
+# External reference slide decks (large third-party files kept local only)
+docs/Gao_Yang_Talk_shared.pptx
+docs/jasmine_talk.pptx
+
+# Raw & heavy processed data artifacts (keep audit logs & manifests inspectable)
+data/raw/
+data/processed/

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "started_at_utc": "2026-11-22T06:40:00Z",
+  "finished_at_utc": "2026-11-22T06:40:00Z",
+  "n8n": {
+    "raw_files_found": 40,
+    "parsed_succeeded": 40,
+    "parsed_failed": 0,
+    "total_exec_nodes_cataloged": 803,
+    "multi_tool_agent_count": 39,
+    "errors": [],
+    "outputs": {
+      "trimodal_workflows_jsonl": "data/processed/trimodal_workflows.jsonl",
+      "trimodal_workflows_sha256": "bc3f24cdacd3fe4fcb913d621e9fa40d881347a4e18434787ec039e8230aea24",
+      "workflow_summary_csv": "data/processed/workflow_summary.csv",
+      "node_catalog_csv": "data/processed/node_catalog.csv"
+    }
+  },
+  "ghsa": {
+    "raw_files_found": 45,
+    "normalized_api_records": 45,
+    "huntr_seed_records": 2,
+    "parsed_failed": 0,
+    "errors": [],
+    "outputs": {
+      "ghsa_advisories_jsonl": "data/processed/ghsa_advisories.jsonl",
+      "ghsa_advisories_sha256": "08ab11724d9b1773d8e3ac4c0eb226ddaa60f965e32a0402b6815b371d1d161e"
+    }
+  }
+}

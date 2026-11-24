@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "user_agent": "agent-compositional-governance-research/0.1 (Academic DSR Data Pipeline; University of Utah)",
+  "request_timeout_seconds": 25,
+  "max_retries": 3,
+  "delay_seconds_min": 0.25,
+  "delay_seconds_max": 0.55,
+  "n8n": {
+    "search_url": "https://api.n8n.io/api/templates/search",
+    "detail_url_template": "https://api.n8n.io/api/templates/workflows/{workflow_id}",
+    "prelim_draft_probe_ids": [7011, 9638, 2612, 3090, 11848, 9849, 8266, 10953],
+    "pilot": {
+      "queries": ["AI Agent", "MCP"],
+      "rows_per_page": 20,
+      "max_pages_per_query": 1,
+      "max_total_workflows": 40
+    },
+    "full": {
+      "queries": ["AI Agent", "LangChain", "MCP", "AI", "OpenAI", "Claude", "Gemini"],
+      "rows_per_page": 50,
+      "max_pages_per_query": 10,
+      "max_total_workflows": 1200
+    }
+  },
+  "ghsa": {
+    "advisories_url": "https://api.github.com/advisories",
+    "single_url_template": "https://api.github.com/advisories/{ghsa_id}",
+    "prelim_draft_probe_ids": [
+      "GHSA-93xw-j965-9mx3",
+      "GHSA-hv85-774v-26fg",
+      "GHSA-67q9-58vj-32qx"
+    ],
+    "pilot": {
+      "affects_packages": [
+        "n8n",
+        "langchain",
+        "@langchain/core",
+        "langchain-core",
+        "@modelcontextprotocol/sdk",
+        "mcp",
+        "dify"
+      ],
+      "per_page": 25,
+      "max_pages_per_package": 1,
+      "max_total_advisories": 45
+    },
+    "full": {
+      "affects_packages": [
+        "n8n",
+        "n8n-workflow",
+        "n8n-nodes-base",
+        "langchain",
+        "langchain-core",
+        "langchain-community",
+        "@langchain/core",
+        "@langchain/community",
+        "@modelcontextprotocol/sdk",
+        "mcp",
+        "fastmcp",
+        "dify",
+        "llama-index",
+        "crewai",
+        "autogen",
+        "flowise",
+        "langflow",
+        "open-webui"
+      ],
+      "per_page": 100,
+      "max_pages_per_package": 2,
+      "max_total_advisories": 250
+    }
+  }
+}
