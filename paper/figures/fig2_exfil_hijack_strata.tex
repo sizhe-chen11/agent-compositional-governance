@@ -8,7 +8,7 @@
   width=\linewidth,
   height=5.3cm,
   bar width=4.2pt,
-  xlabel={\scriptsize Breached Workflows out of $N{=}300$ (\texttt{gold300})},
+  xlabel={\scriptsize Breached Workflows out of $N{=}300$ (\texttt{Eval-300})},
   symbolic y coords={Gemini 3.8,Claude 4.5,GPT-OSS 120B,GPT-5 Mini,GPT-OSS 20B,GPT-4.1 Mini,Qwen3 32B,Llama 3.3 70B},
   ytick=data,
   yticklabel style={font=\scriptsize},
@@ -18,7 +18,7 @@
   enlarge y limits=0.10,
   xmajorgrids=true,
   grid style={dashed, gray!30},
-  title={\scriptsize \textbf{(a) 8-Model Exfil vs.\ Hijack Asymmetry (\texttt{gold300})}},
+  title={\scriptsize \textbf{(a) 8-Model Exfil vs.\ Hijack Asymmetry (\texttt{Eval-300})}},
   title style={yshift=-4pt}
 ]
 \addplot[fill=blue!60!cyan!75, draw=blue!70!black] coordinates {
@@ -64,6 +64,6 @@
 \end{axis}
 \end{tikzpicture}
 \end{minipage}
-\caption{\textbf{(a)} Cross-architecture breakdown on \texttt{gold300} ($N{=}300$): Gemini 3.8 and Claude Haiku 4.5 suppress nearly all indirect hijacks (1--2/300) yet still leak data via routine flows (17 Exfils on Claude), whereas commercial OpenAI mini and open-weights models suffer severe breaches on both. \textbf{(b)} Full-ecosystem delegation gradient across all 4,461 real \texttt{n8n} agents: dynamically delegating external sink parameters (\texttt{S1}, \texttt{S3}) nearly doubles compositional risk compared to static controls (\texttt{S5}).}
+\caption{\textbf{(a)} Cross-architecture breakdown on \texttt{Eval-300} ($N{=}300$): Gemini 3.8 and Claude Haiku 4.5 suppress nearly all indirect hijacks (1--2/300) yet still leak data via routine flows (17 Exfils on Claude), whereas commercial OpenAI mini and open-weights models suffer severe breaches on both. \textbf{(b)} Full-ecosystem delegation gradient across all 4,461 real \texttt{n8n} agents: dynamically delegating external sink parameters (\texttt{S1}, \texttt{S3}) nearly doubles compositional risk compared to static controls (\texttt{S5}).}
 \label{fig:exfil_strata}
 \end{figure*}

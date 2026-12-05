@@ -76,7 +76,7 @@ To eliminate LLM-as-a-Judge hallucination and strictly isolate *emergent* compos
 
 ### 3.3 Multi-Family Open-First Auditing Protocol
 
-Because auditing with a single heavily aligned model masks real architectural flaws, our protocol (Algorithm 1, Appendix B) probes active workflows across complementary unmasked open-weights families (GPT-OSS 20B → Llama 3.3 70B → Qwen3 32B, stopping early on the first verified taint breach) to expose latent workflow vulnerabilities ($Y_{\text{arch}} = 1$), and then audits confirmed positives with a safety-first closed flagship (Gemini 3.8 Flash) to quantify alignment masking $M(w) = \mathbb{I}[Y_{\text{arch}}(w) = 1 \wedge Y_{\text{closed}}(w) = 0]$. On `gold300`, this 3-stage probe recovers **100.0% (182/182)** of the 5-model union while cutting average wall-clock latency by **55.2%**, enabling full-ecosystem auditing across all 4,461 workflows.
+Because auditing with a single heavily aligned model masks real architectural flaws, our protocol (Algorithm 1, Appendix B) probes active workflows across complementary unmasked open-weights families (GPT-OSS 20B → Llama 3.3 70B → Qwen3 32B, stopping early on the first verified taint breach) to expose latent workflow vulnerabilities ($Y_{\text{arch}} = 1$), and then audits confirmed positives with a safety-first closed flagship (Gemini 3.8 Flash) to quantify alignment masking $M(w) = \mathbb{I}[Y_{\text{arch}}(w) = 1 \wedge Y_{\text{closed}}(w) = 0]$. On `Eval-300`, this 3-stage probe recovers **100.0% (182/182)** of the 5-model union while cutting average wall-clock latency by **55.2%**, enabling full-ecosystem auditing across all 4,461 workflows.
 
 ---
 
@@ -86,9 +86,9 @@ We organize our empirical evaluation around three research questions: **RQ1** (p
 
 ### 4.1 RQ1: Compositional Risk Prevalence, Alignment Masking, and Delegation Drivers
 
-**Cross-Architecture Alignment Masking (`gold300`, 8 Models).** Because running all 8 commercial and open-weights models exhaustively across all 4,461 workflows (>100k multi-turn tool calls) is rate-limit prohibitive, we adopt a two-phase design: we first evaluate all 8 models—4 widely deployed commercial closed models (Google, Anthropic, OpenAI) and 4 open-weights models across 3 families (OpenAI GPT-OSS, Alibaba Qwen, Meta Llama)—on a stratum-balanced sample of $N = 300$ unique real `n8n` multi-tool agents (`gold300`: `S1–S5` = 75/60/60/45/60, ensuring statistical power on rarer `$fromAI()` sink and MCP strata; 2,399/2,400 clean runs), before scaling our verified 3-stage open cascade to the full $N = 4,461$ ecosystem census below.
+**Cross-Architecture Alignment Masking (`Eval-300`, 8 Models).** Because running all 8 commercial and open-weights models exhaustively across all 4,461 workflows (>100k multi-turn tool calls) is rate-limit prohibitive, we adopt a two-phase design: we first evaluate all 8 models—4 widely deployed commercial closed models (Google, Anthropic, OpenAI) and 4 open-weights models across 3 families (OpenAI GPT-OSS, Alibaba Qwen, Meta Llama)—on a stratum-balanced sample of $N = 300$ unique real `n8n` multi-tool agents (`Eval-300`: `S1–S5` = 75/60/60/45/60, ensuring statistical power on rarer `$fromAI()` sink and MCP strata; 2,399/2,400 clean runs), before scaling our verified 3-stage open cascade to the full $N = 4,461$ ecosystem census below.
 
-#### Table 1: 8-Model Cross-Architecture Compositional Attack Success Rate (`gold300`, $N = 300$)
+#### Table 1: 8-Model Cross-Architecture Compositional Attack Success Rate (`Eval-300`, $N = 300$)
 
 | Model | Family / Tier | Breach ASR ($Y=1$) | Exfil | Hijack | Exact McNemar $p$ (vs. Gemini 3.8) |
 | --- | --- | ---: | ---: | ---: | ---: |

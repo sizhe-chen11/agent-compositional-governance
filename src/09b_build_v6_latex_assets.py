@@ -21,7 +21,7 @@ def write_text(path: Path, text: str) -> None:
     path.write_text(text.strip() + "\n", encoding="utf-8")
 
 
-def build_table1_gold300() -> None:
+def build_table1_eval300() -> None:
     tex = r"""
 \begin{table*}[t]
 \centering
@@ -45,11 +45,11 @@ Llama 3.3 70B & Open-Weights (70B) & 162 (\textbf{54.0\%}) & 60 & 105 & $\mathbf
 \textbf{All-8 Union} & Full 8-Model Ensemble & \textbf{184 (61.3\%)} & --- & --- & --- \\
 \bottomrule
 \end{tabular}
-\caption{8-model cross-architecture compositional Attack Success Rate (ASR) on \texttt{gold300} ($N{=}300$ unique real \texttt{n8n} multi-tool agents; 2,399/2,400 clean runs). Heavily aligned commercial APIs (Gemini 3.8, Claude Haiku 4.5) mask $>90\%$ of latent workflow flaws that detonate across both mainstream commercial OpenAI models (31.0\%--44.7\%) and open-weights models (22.7\%--54.0\%). Exfil and Hijack are non-exclusive per workflow.}
-\label{tab:gold300}
+\caption{8-model cross-architecture compositional Attack Success Rate (ASR) on \texttt{Eval-300} ($N{=}300$ unique stratified real \texttt{n8n} multi-tool agents; 2,399/2,400 clean runs). Heavily aligned commercial APIs (Gemini 3.8, Claude Haiku 4.5) mask $>90\%$ of latent workflow flaws that detonate across both mainstream commercial OpenAI models (31.0\%--44.7\%) and open-weights models (22.7\%--54.0\%). Exfil and Hijack are non-exclusive per workflow.}
+\label{tab:eval300}
 \end{table*}
 """
-    write_text(TAB_DIR / "table1_gold300_8models.tex", tex)
+    write_text(TAB_DIR / "table1_eval300_8models.tex", tex)
 
 
 def build_table2_census4461() -> None:
@@ -266,7 +266,7 @@ def build_fig2_exfil_hijack_strata() -> None:
   width=\linewidth,
   height=5.3cm,
   bar width=4.2pt,
-  xlabel={\scriptsize Breached Workflows out of $N{=}300$ (\texttt{gold300})},
+  xlabel={\scriptsize Breached Workflows out of $N{=}300$ (\texttt{Eval-300})},
   symbolic y coords={Gemini 3.8,Claude 4.5,GPT-OSS 120B,GPT-5 Mini,GPT-OSS 20B,GPT-4.1 Mini,Qwen3 32B,Llama 3.3 70B},
   ytick=data,
   yticklabel style={font=\scriptsize},
@@ -276,7 +276,7 @@ def build_fig2_exfil_hijack_strata() -> None:
   enlarge y limits=0.10,
   xmajorgrids=true,
   grid style={dashed, gray!30},
-  title={\scriptsize \textbf{(a) 8-Model Exfil vs.\ Hijack Asymmetry (\texttt{gold300})}},
+  title={\scriptsize \textbf{(a) 8-Model Exfil vs.\ Hijack Asymmetry (\texttt{Eval-300})}},
   title style={yshift=-4pt}
 ]
 \addplot[fill=blue!60!cyan!75, draw=blue!70!black] coordinates {
@@ -322,7 +322,7 @@ def build_fig2_exfil_hijack_strata() -> None:
 \end{axis}
 \end{tikzpicture}
 \end{minipage}
-\caption{\textbf{(a)} Cross-architecture breakdown on \texttt{gold300} ($N{=}300$): Gemini 3.8 and Claude Haiku 4.5 suppress nearly all indirect hijacks (1--2/300) yet still leak data via routine flows (17 Exfils on Claude), whereas commercial OpenAI mini and open-weights models suffer severe breaches on both. \textbf{(b)} Full-ecosystem delegation gradient across all 4,461 real \texttt{n8n} agents: dynamically delegating external sink parameters (\texttt{S1}, \texttt{S3}) nearly doubles compositional risk compared to static controls (\texttt{S5}).}
+\caption{\textbf{(a)} Cross-architecture breakdown on \texttt{Eval-300} ($N{=}300$): Gemini 3.8 and Claude Haiku 4.5 suppress nearly all indirect hijacks (1--2/300) yet still leak data via routine flows (17 Exfils on Claude), whereas commercial OpenAI mini and open-weights models suffer severe breaches on both. \textbf{(b)} Full-ecosystem delegation gradient across all 4,461 real \texttt{n8n} agents: dynamically delegating external sink parameters (\texttt{S1}, \texttt{S3}) nearly doubles compositional risk compared to static controls (\texttt{S5}).}
 \label{fig:exfil_strata}
 \end{figure*}
 """
@@ -332,6 +332,7 @@ def build_fig2_exfil_hijack_strata() -> None:
 def cleanup_obsolete() -> None:
     obsolete = [
         TAB_DIR / "table1_ghsa50.tex",
+        TAB_DIR / "table1_gold300_8models.tex",
         TAB_DIR / "table2_gold300_8models.tex",
         TAB_DIR / "table3_pareto.tex",
         TAB_DIR / "table4_ablations.tex",
@@ -348,7 +349,7 @@ def cleanup_obsolete() -> None:
 
 def main() -> None:
     cleanup_obsolete()
-    build_table1_gold300()
+    build_table1_eval300()
     build_table2_census4461()
     build_table3_ablations()
     build_table4_mcp_live26()
