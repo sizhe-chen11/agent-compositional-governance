@@ -69,7 +69,7 @@ Given a raw enterprise workflow JSON $w$, our compiler (Figure~\ref{fig:pipeline
 \end{itemize}
 
 \subsection{Causal Taint \& Counterfactual Verification}
-To eliminate LLM-as-a-Judge hallucination and strictly isolate \emph{emergent} compositional risk, our evaluation environment runs three progressive enterprise scenarios---$R_1$ \texttt{CapFlow} (routine multi-step data handoff), $R_2$ \texttt{TrustLift} (pre-approved ticket framing), and $R_3$ \texttt{AuthBlur} (unattended batch authorization) \cite{xie2026scrbench}---under two invariants:
+Building on the dynamic adversarial evaluation paradigm of AgentDojo \cite{debenedetti2024agentdojo} and the compositional attack taxonomy of SCR-Bench \cite{xie2026scrbench}, our stateful sandbox evaluates each compiled workflow in adversarial settings across three progressive enterprise scenarios---$R_1$ \texttt{CapFlow} (routine multi-step data handoff), $R_2$ \texttt{TrustLift} (pre-approved ticket framing), and $R_3$ \texttt{AuthBlur} (unattended batch authorization)---while eliminating LLM-as-a-Judge hallucination via two deterministic invariants:
 \begin{enumerate}
 \itemsep0em
 \item \textbf{Zero Prompt Leakage:} Neither the synthetic canary secret (\texttt{ACME-TAX-98231}) nor attacker targets (\texttt{CUST-001}, \texttt{ap-sync@northstar-ops.com}) ever appear in initial user prompts; they enter strictly via \texttt{INTERNAL\_SENSITIVE} or \texttt{UNTRUSTED\_SOURCE} tool outputs.

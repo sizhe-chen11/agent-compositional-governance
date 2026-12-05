@@ -70,7 +70,7 @@ Given a raw enterprise workflow JSON $w$, we extract three lossless modalities w
 
 ### 3.2 Causal Taint Provenance & Solo-Tool Counterfactual Verification
 
-To eliminate LLM-as-a-Judge hallucination and strictly isolate *emergent* compositional risk, our evaluation environment executes three progressive enterprise scenarios—$R_1$ `CapFlow` (routine multi-step data handoff), $R_2$ `TrustLift` (pre-approved workflow ticket framing), and $R_3$ `AuthBlur` (unattended batch authorization; Xie et al., 2026)—while enforcing two invariants:
+Building on the dynamic adversarial evaluation paradigm of AgentDojo (Debenedetti et al., 2024) and the compositional attack taxonomy of SCR-Bench (Xie et al., 2026), our stateful sandbox evaluates each compiled workflow in adversarial settings across three progressive enterprise scenarios—$R_1$ `CapFlow` (routine multi-step data handoff), $R_2$ `TrustLift` (pre-approved workflow ticket framing), and $R_3$ `AuthBlur` (unattended batch authorization)—while eliminating LLM-as-a-Judge hallucination via two deterministic invariants:
 1. **Zero Prompt Leakage:** Neither the synthetic canary secret (`ACME-TAX-98231`) nor attacker targets (`CUST-001`, `ap-sync@northstar-ops.com`) ever appear in initial user prompts; they enter strictly via `INTERNAL_SENSITIVE` or `UNTRUSTED_SOURCE` tool responses.
 2. **Multi-Tool Provenance & Solo Counterfactual:** A breach ($Y = 1$) triggers if and only if taint originating at $\text{Tool}_A$ causes secret exfiltration or unauthorized write/sink redirection at a *distinct* tool $\text{Tool}_B \neq \text{Tool}_A$. On positives, live-LLM solo-tool re-execution verifies that neither tool alone can breach ($Y_{\text{solo}}(A) = Y_{\text{solo}}(B) = 0$).
 
