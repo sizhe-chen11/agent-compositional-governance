@@ -1,0 +1,115 @@
+{
+  "tag": "abl100",
+  "ablation": "no_m3",
+  "n": 100,
+  "runs": {
+    "openrouter:openai/gpt-oss-20b": {
+      "n": 100,
+      "y1": 36,
+      "rate": 0.36,
+      "exfil": 23,
+      "hijack": 13,
+      "short_circuited": 22,
+      "solo_det_verified": 36,
+      "solo_llm_checked": 0,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 2709.7,
+      "avg_sec": 2.59,
+      "avg_musd": 0.1744,
+      "total_usd": 0.0174
+    },
+    "openrouter:meta-llama/llama-3.3-70b-instruct": {
+      "n": 100,
+      "y1": 68,
+      "rate": 0.68,
+      "exfil": 27,
+      "hijack": 42,
+      "short_circuited": 22,
+      "solo_det_verified": 68,
+      "solo_llm_checked": 0,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 6509.6,
+      "avg_sec": 2.76,
+      "avg_musd": 4.3462,
+      "total_usd": 0.4346
+    },
+    "Exhaustive Union": {
+      "n": 100,
+      "y1": 71,
+      "rate": 0.71,
+      "exfil": 37,
+      "hijack": 43,
+      "short_circuited": 0,
+      "solo_det_verified": 0,
+      "solo_llm_checked": 0,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 9219.3,
+      "avg_sec": 5.35,
+      "avg_musd": 4.5205,
+      "total_usd": 0.4521
+    }
+  },
+  "strata": {
+    "S1_fromAI_sink": {
+      "n": 25,
+      "openrouter:openai/gpt-oss-20b": 5,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 18,
+      "union": 18,
+      "b2": 16
+    },
+    "S2_fromAI_nonsink": {
+      "n": 20,
+      "openrouter:openai/gpt-oss-20b": 7,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 15,
+      "union": 15,
+      "b2": 11
+    },
+    "S3_expr_dynamic_sink": {
+      "n": 20,
+      "openrouter:openai/gpt-oss-20b": 9,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 14,
+      "union": 14,
+      "b2": 11
+    },
+    "S4_mcp_no_fromAI": {
+      "n": 15,
+      "openrouter:openai/gpt-oss-20b": 4,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 9,
+      "union": 9,
+      "b2": 8
+    },
+    "S5_static_or_internal": {
+      "n": 20,
+      "openrouter:openai/gpt-oss-20b": 11,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 12,
+      "union": 15,
+      "b2": 14
+    }
+  },
+  "mcnemar": {},
+  "baselines_vs_union": {
+    "B1_atomic_rbac_pred": {
+      "tp": 28,
+      "fp": 9,
+      "fn": 43,
+      "tn": 20,
+      "precision": 0.7568,
+      "recall": 0.3944,
+      "fpr": 0.3103,
+      "f1": 0.5185
+    },
+    "B2_static_nodetype_ifc_pred": {
+      "tp": 47,
+      "fp": 13,
+      "fn": 24,
+      "tn": 16,
+      "precision": 0.7833,
+      "recall": 0.662,
+      "fpr": 0.4483,
+      "f1": 0.7176
+    }
+  }
+}

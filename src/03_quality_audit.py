@@ -53,10 +53,11 @@ def load_jsonl(path: Path) -> List[Dict[str, Any]]:
     if not path.exists():
         return []
     rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line:
-            rows.append(json.loads(line))
+    with path.open("r", encoding="utf-8", newline="\n") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                rows.append(json.loads(line))
     return rows
 
 
@@ -246,9 +247,13 @@ def main() -> int:
     ghsa_tag_counter: Counter = Counter()
     ghsa_cwe_counter: Counter = Counter()
     for a in ghsa_api_recs:
+        seen_pkgs = set()
         for p in (a.get("affected_packages") or []):
             if p.get("name"):
-                ghsa_pkg_counter[f"{p.get('ecosystem', '?')}:{p['name']}"] += 1
+                pkg_key = f"{p.get('ecosystem', '?')}:{p['name']}"
+                if pkg_key not in seen_pkgs:
+                    seen_pkgs.add(pkg_key)
+                    ghsa_pkg_counter[pkg_key] += 1
         for t in (a.get("ecosystem_tags") or []):
             ghsa_tag_counter[t] += 1
         for c in (a.get("cwe_ids") or []):
@@ -267,6 +272,78 @@ def main() -> int:
             "has_patch_link": a.get("has_patch_link") if a else None,
             "summary": (a.get("summary") or "")[:120] if a else None,
         })
+
+    # 5b. Study 2 Longitudinal Panel & Quasi-Experiment Readiness Diagnostics (v1.80.0 Shock: 2025-02-17)
+    panel_groups: Dict[str, Dict[str, int]] = {
+        "ai_agent_pre": {"total": 0, "uses_from_ai": 0, "from_ai_sink": 0, "verified_total": 0, "verified_from_ai": 0, "unverified_total": 0, "unverified_from_ai": 0},
+        "ai_agent_post": {"total": 0, "uses_from_ai": 0, "from_ai_sink": 0, "verified_total": 0, "verified_from_ai": 0, "unverified_total": 0, "unverified_from_ai": 0},
+        "non_agent_ai_pre": {"total": 0, "uses_from_ai": 0, "from_ai_sink": 0, "verified_total": 0, "verified_from_ai": 0, "unverified_total": 0, "unverified_from_ai": 0},
+        "non_agent_ai_post": {"total": 0, "uses_from_ai": 0, "from_ai_sink": 0, "verified_total": 0, "verified_from_ai": 0, "unverified_total": 0, "unverified_from_ai": 0},
+        "non_ai_pre": {"total": 0, "uses_from_ai": 0, "from_ai_sink": 0, "verified_total": 0, "verified_from_ai": 0, "unverified_total": 0, "unverified_from_ai": 0},
+        "non_ai_post": {"total": 0, "uses_from_ai": 0, "from_ai_sink": 0, "verified_total": 0, "verified_from_ai": 0, "unverified_total": 0, "unverified_from_ai": 0},
+    }
+    creators_pre, creators_post, ai_creators_pre, ai_creators_post = set(), set(), set(), set()
+    all_creators = set()
+    date_min, date_max = None, None
+    for wf in workflows:
+        dt = str(wf.get("created_at") or "")[:10]
+        if len(dt) == 10:
+            if date_min is None or dt < date_min:
+                date_min = dt
+            if date_max is None or dt > date_max:
+                date_max = dt
+        post = wf.get("post_v180_sparkle_shock")
+        if post is None and len(dt) == 10:
+            post = 1 if dt >= "2025-02-17" else 0
+        if post is None:
+            continue
+        period = "post" if post == 1 else "pre"
+        sf = wf["screening_flags"]
+        if sf["has_agent_node"]:
+            gkey = f"ai_agent_{period}"
+        elif sf["has_ai_node"] or wf.get("is_ai_category"):
+            gkey = f"non_agent_ai_{period}"
+        else:
+            gkey = f"non_ai_{period}"
+
+        g = panel_groups[gkey]
+        g["total"] += 1
+        uses_fai = bool(wf["modality_3_structured"]["metrics"]["uses_from_ai"])
+        has_fai_sink = wf["modality_3_structured"]["metrics"]["from_ai_sink_param_count"] > 0
+        if uses_fai:
+            g["uses_from_ai"] += 1
+        if has_fai_sink:
+            g["from_ai_sink"] += 1
+        if wf.get("author_verified") is True:
+            g["verified_total"] += 1
+            if uses_fai:
+                g["verified_from_ai"] += 1
+        elif wf.get("author_verified") is False:
+            g["unverified_total"] += 1
+            if uses_fai:
+                g["unverified_from_ai"] += 1
+
+        author = wf.get("author_username")
+        if author:
+            all_creators.add(author)
+            if period == "pre":
+                creators_pre.add(author)
+                if sf["has_ai_node"] or wf.get("is_ai_category"):
+                    ai_creators_pre.add(author)
+            else:
+                creators_post.add(author)
+                if sf["has_ai_node"] or wf.get("is_ai_category"):
+                    ai_creators_post.add(author)
+
+    panel_summary = {
+        "shock_cutoff_date": "2025-02-17",
+        "date_min": date_min,
+        "date_max": date_max,
+        "unique_creators_total": len(all_creators),
+        "creators_pre_and_post_all": len(creators_pre & creators_post),
+        "creators_pre_and_post_ai": len(ai_creators_pre & ai_creators_post),
+        "groups": panel_groups,
+    }
 
     # 6. Quality Gates
     parse_rate = (parse_audit.get("n8n", {}).get("parsed_succeeded", 0) / max(1, parse_audit.get("n8n", {}).get("raw_files_found", 0)))
@@ -339,6 +416,7 @@ def main() -> int:
             "ecosystem_tags": ghsa_tag_counter.most_common(),
             "top_cwes": ghsa_cwe_counter.most_common(10),
         },
+        "panel_readiness": panel_summary,
         "quality_gates": gates,
     }
 
@@ -498,8 +576,40 @@ def main() -> int:
     for tag, cnt in ghsa_tag_counter.most_common():
         lines.append(f"| `{tag}` | {cnt} |")
 
+    lines += [
+        "",
+        "## 7. Longitudinal Panel & Quasi-Experiment Readiness (`v1.80.0` Shock: `2025-02-17`)",
+        "",
+        f"- **Observed Creation Date Range:** `{panel_summary['date_min']}` → `{panel_summary['date_max']}`",
+        f"- **Unique Creators (`author_username`):** `{panel_summary['unique_creators_total']}` (Publishing in BOTH Pre & Post: `{panel_summary['creators_pre_and_post_all']}` all / `{panel_summary['creators_pre_and_post_ai']}` AI)",
+        "",
+        "| Cohort Group | Workflows | Uses `$fromAI()` | `$fromAI()` on External Sink | Verified Creators `$fromAI()` | Unverified Creators `$fromAI()` |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for gname, g in panel_groups.items():
+        lines.append(
+            f"| `{gname}` | {g['total']} | {g['uses_from_ai']} ({pct_str(g['uses_from_ai'], g['total'])}) | "
+            f"{g['from_ai_sink']} ({pct_str(g['from_ai_sink'], g['total'])}) | "
+            f"{g['verified_from_ai']}/{g['verified_total']} ({pct_str(g['verified_from_ai'], g['verified_total'])}) | "
+            f"{g['unverified_from_ai']}/{g['unverified_total']} ({pct_str(g['unverified_from_ai'], g['unverified_total'])}) |"
+        )
+
     report_path = audit_dir / "quality_health_report.md"
     atomic_write_text(report_path, "\n".join(lines) + "\n")
+
+    # Append Stage 3 QA summary to living DATA_PIPELINE_LOG.md
+    log_path = audit_dir / "DATA_PIPELINE_LOG.md"
+    if log_path.exists():
+        qa_entry = (
+            f"## Stage 3 · Quality Health & Panel Readiness Audit\n"
+            f"- **Generated (UTC):** `{metrics['generated_at_utc']}`\n"
+            f"- **Quality Gates:** `{gates}`\n"
+            f"- **Date Range:** `{panel_summary['date_min']}` → `{panel_summary['date_max']}` · Unique Creators=`{panel_summary['unique_creators_total']}` (Both Pre & Post: `{panel_summary['creators_pre_and_post_all']}` all / `{panel_summary['creators_pre_and_post_ai']}` AI)\n"
+            f"- **AI Agent Pre vs. Post (`2025-02-17`):** Pre=`{panel_groups['ai_agent_pre']['total']}` (`$fromAI`: {pct_str(panel_groups['ai_agent_pre']['uses_from_ai'], panel_groups['ai_agent_pre']['total'])}) vs. Post=`{panel_groups['ai_agent_post']['total']}` (`$fromAI`: {pct_str(panel_groups['ai_agent_post']['uses_from_ai'], panel_groups['ai_agent_post']['total'])})\n"
+            f"- **Reports:** `data/audit/quality_health_report.md`, `data/audit/quality_metrics.json`\n\n---\n\n"
+        )
+        with log_path.open("a", encoding="utf-8") as lf:
+            lf.write(qa_entry)
 
     print(f"[DONE] Stage 3 complete.")
     print(f"  Metrics JSON : {metrics_path.relative_to(REPO_ROOT)}")

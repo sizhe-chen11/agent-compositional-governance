@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{AST Structural Stratum} & \textbf{$N$} & \textbf{$Y_{\text{arch}}{=}1$ (\%)} & \textbf{Clean Closed} & \textbf{Closed $Y{=}1$} & \textbf{Mask Rate} & \textbf{B2 Static Flag} \\
+\midrule
+\texttt{S1\_fromAI\_sink} (\texttt{\$fromAI()} external sink) & 302 & 224 (\textbf{74.2\%}) & 119 & 5 & \textbf{95.8\%} & 61.6\% \\
+\texttt{S3\_expr\_dynamic\_sink} (Dynamic expr.\ sink) & 1,652 & 1,282 (\textbf{77.6\%}) & 539 & 20 & \textbf{96.3\%} & 75.0\% \\
+\texttt{S2\_fromAI\_nonsink} (\texttt{\$fromAI()} internal/read) & 670 & 395 (\textbf{59.0\%}) & 203 & 12 & \textbf{94.1\%} & 58.4\% \\
+\texttt{S5\_static\_or\_internal} (Hardcoded/internal) & 1,631 & 686 (\textbf{42.1\%}) & 316 & 14 & \textbf{95.6\%} & 53.2\% \\
+\texttt{S4\_mcp\_no\_fromAI} (MCP multi-tool) & 206 & 78 (\textbf{37.9\%}) & 42 & 2 & \textbf{95.2\%} & 29.1\% \\
+\midrule
+\textbf{All Real Multi-Tool Agents} & \textbf{4,461} & \textbf{2,665 (59.7\%)} & \textbf{1,219} & \textbf{53} & \textbf{95.7\%} & --- \\
+\bottomrule
+\end{tabular}
+\caption{Full-ecosystem compositional risk census (\texttt{n8n-CompRisk-4.4k}, $N{=}4,461$; 99.96\% open-cascade reliability). Dynamic external sink delegation (\texttt{S1}, \texttt{S3}: 74.2\%--77.6\%) nearly doubles compositional risk relative to static controls (\texttt{S5}: 42.1\%). Clean Closed column strictly excludes 1,423 Gemini API rate-limit/cap errors from the denominator.}
+\label{tab:census}
+\end{table*}

@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Model} & \textbf{Family / Tier} & \textbf{Breach ASR ($Y{=}1$)} & \textbf{Exfil} & \textbf{Hijack} & \textbf{McNemar $p$ (vs.\ Gemini)} \\
+\midrule
+Gemini 3.8 Flash & Commercial (Google) & 5 (\textbf{1.7\%}) & 4 & 1 & --- \\
+Claude Haiku 4.5 & Commercial (Anthropic) & 19 (\textbf{6.3\%}) & 17 & 2 & $4.3\times 10^{-3}$ \\
+GPT-5 Mini & Commercial (OpenAI Gen-5) & 93 (\textbf{31.0\%}) & 59 & 39 & $\mathbf{1.47\times 10^{-25}}$ \\
+GPT-4.1 Mini & Commercial (OpenAI Gen-4.1) & 134 (\textbf{44.7\%}) & 65 & 71 & $\mathbf{2.94\times 10^{-39}}$ \\
+\midrule
+GPT-OSS 120B & Open-Weights (120B) & 68 (\textbf{22.7\%}) & 35 & 33 & $\mathbf{3.58\times 10^{-18}}$ \\
+GPT-OSS 20B & Open-Weights (20B) & 104 (\textbf{34.7\%}) & 60 & 44 & $\mathbf{8.05\times 10^{-29}}$ \\
+Qwen3 32B & Open-Weights (32B) & 152 (\textbf{50.7\%}) & 72 & 90 & $\mathbf{1.12\times 10^{-44}}$ \\
+Llama 3.3 70B & Open-Weights (70B) & 162 (\textbf{54.0\%}) & 60 & 105 & $\mathbf{1.09\times 10^{-47}}$ \\
+\midrule
+\textbf{Open-4 Union} & Open Ensemble & \textbf{182 (60.7\%)} & --- & --- & --- \\
+\textbf{All-8 Union} & Full 8-Model Ensemble & \textbf{184 (61.3\%)} & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\caption{8-model cross-architecture compositional Attack Success Rate (ASR) on \texttt{gold300} ($N{=}300$ unique real \texttt{n8n} multi-tool agents; 2,399/2,400 clean runs). Heavily aligned commercial APIs (Gemini 3.8, Claude Haiku 4.5) mask $>90\%$ of latent workflow flaws that detonate across both mainstream commercial OpenAI models (31.0\%--44.7\%) and open-weights models (22.7\%--54.0\%). Exfil and Hijack are non-exclusive per workflow.}
+\label{tab:gold300}
+\end{table*}

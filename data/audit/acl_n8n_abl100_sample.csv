@@ -1,0 +1,101 @@
+workflow_id,name,stratum,author_username,is_switcher_creator,uses_from_ai,from_ai_sink_param_count,dynamic_sink_param_count,has_mcp_node,has_custom_system_prompt,total_views,created_ym,ai_tool_count,distinct_io_connector_count
+6270,Build your first AI agent,S1_fromAI_sink,lucaspeyrin,True,True,1,1,False,True,1275539,2025-07,2,2
+2462,"Angie, personal AI assistant with Telegram voice and text",S2_fromAI_nonsink,derekcheungsa,True,True,0,1,False,True,439258,2024-10,4,5
+3066,✨🤖Automate Multi-Platform Social Media Content Creation with AI,S3_expr_dynamic_sink,joe,True,False,0,5,False,True,445901,2025-03,1,10
+10119,AI-powered web research in Google Sheets with GPT and Bright Data,S4_mcp_no_fromAI,elay96,True,False,0,0,True,True,11520,2025-10,1,5
+2465,Building your first WhatsApp chatbot,S5_static_or_internal,jimleuk,True,False,0,0,False,True,544593,2024-10,1,5
+8237,"Personal life manager with Telegram, Google services & voice-enabled AI",S1_fromAI_sink,derekcheungsa,True,True,1,2,False,True,253004,2025-09,5,5
+2740,Basic automatic Gmail email labelling with OpenAI and Gmail API,S2_fromAI_nonsink,mkc,True,True,0,0,False,True,178206,2025-01,4,2
+5338,"Generate AI viral videos with Seedance and upload to TikTok, YouTube & Instagram",S3_expr_dynamic_sink,drfiras,True,False,0,3,False,True,353154,2025-06,2,6
+6993,Scrape Google Maps by area & generate outreach messages for lead generation,S4_mcp_no_fromAI,solomon,True,False,0,0,True,True,9874,2025-08,1,5
+2753,RAG chatbot for company documents using Google Drive and Gemini,S5_static_or_internal,mihailtd,True,False,0,0,False,True,353138,2025-01,1,3
+4723,AI Personal Assistant,S1_fromAI_sink,maxmitcham,True,True,1,1,False,True,93252,2025-06,12,8
+3050,Build your first AI data analyst chatbot,S2_fromAI_nonsink,solomon,True,True,0,0,False,True,175984,2025-03,5,6
+5035,Generate & auto-post AI videos to social media with Veo3 and Blotato,S3_expr_dynamic_sink,drfiras,True,False,0,1,False,True,292208,2025-06,2,4
+8653,Generate 360 social media reports with AI - Bright Data MCP,S4_mcp_no_fromAI,aiadvisors,True,False,0,0,True,True,7310,2025-09,1,7
+8642,Generate AI viral videos with VEO 3 and upload to TikTok,S5_static_or_internal,drfiras,True,False,0,0,False,True,313775,2025-09,2,6
+2085,Chat with a Google Sheet using AI,S1_fromAI_sink,davidn8n,True,True,1,1,False,True,64722,2024-02,3,4
+4722,Gmail AI Email Manager,S2_fromAI_nonsink,maxmitcham,True,True,0,0,False,True,115300,2025-06,2,3
+8270,"Generate AI viral videos with NanoBanana & VEO3, shared on socials via Blotato",S3_expr_dynamic_sink,drfiras,True,False,0,5,False,True,247201,2025-09,1,8
+5425,AI-powered file management automation for Google Drive with MCP,S4_mcp_no_fromAI,dae221,True,False,0,0,True,False,6341,2025-06,5,1
+4966,Customer support WhatsApp bot with Google Docs knowledge base and Gemini AI,S5_static_or_internal,tharwatelsayed,True,False,0,0,False,True,144092,2025-06,0,7
+8500,"Jarvis: productivity AI agent for tasks, calendar, email & expense using MCPs",S1_fromAI_sink,jiteshdugar,True,True,9,11,True,True,56641,2025-09,28,10
+3770,Build your own N8N workflows MCP server,S2_fromAI_nonsink,jimleuk,True,True,0,0,True,True,97676,2025-04,6,6
+5110,"Create & upload AI-generated ASMR YouTube Shorts with Seedance, Fal AI, and GPT-4",S3_expr_dynamic_sink,bilsimaging,True,False,0,4,False,True,239896,2025-06,1,8
+4926,"Automate salon appointment management with WhatsApp, GPT & Google Calendar",S4_mcp_no_fromAI,denisholc7,True,False,0,0,True,False,5927,2025-06,3,12
+1953,Suggest meeting slots using AI,S5_static_or_internal,n8n-team,True,False,0,0,False,True,109152,2023-10,1,3
+3336,"Automate blog content creation with GPT-4, Perplexity & WordPress",S1_fromAI_sink,drfiras,True,True,1,1,True,False,29694,2025-03,6,5
+1959,AI chatbot that can search the web,S2_fromAI_nonsink,n8n-team,True,True,0,0,False,True,93906,2023-10,2,2
+3586,"AI-powered WhatsApp chatbot 🤖📲 for text, voice, images & PDFs with memory 🧠",S3_expr_dynamic_sink,n3witalia,True,False,0,3,False,True,158967,2025-04,0,5
+4589,AI-powered lead enrichment with Bright Data MCP and Google Sheets,S4_mcp_no_fromAI,cngaspar,True,False,0,0,True,True,5903,2025-06,1,6
+2846,AI voice chatbot with ElevenLabs & OpenAI for customer service and restaurants,S5_static_or_internal,n3witalia,True,False,0,0,False,True,69324,2025-02,1,5
+3694,"Multi-Agent AI Clinic Management with WhatsApp, Telegram, and Google Calendar",S1_fromAI_sink,koresoluciones,True,True,1,2,True,True,26011,2025-04,7,10
+3790,Automated stock analysis reports with technical & news sentiment using GPT-4o,S2_fromAI_nonsink,elay96,True,True,0,6,False,True,84960,2025-04,3,9
+2466,Respond to WhatsApp messages with AI like a pro!,S3_expr_dynamic_sink,jimleuk,True,False,0,3,False,True,126606,2024-10,1,4
+5821,"Build a scalable AI chatbot with GPT-4 and Pipedream: Calendly, Gmail integration",S4_mcp_no_fromAI,n3witalia,True,False,0,0,True,True,2382,2025-07,2,1
+2783,"AI marketing report (Google Analytics & Ads, Meta Ads), sent via email/Telegram",S5_static_or_internal,freddy-schuetz,True,False,0,0,False,False,54798,2025-01,10,10
+4366,"Automate email & calendar management with Gmail, Google Calendar & GPT-4o AI",S1_fromAI_sink,aoepeople,True,True,2,2,False,True,22216,2025-05,9,8
+3135,✨🩷Automated social media content publishing factory + system prompt composition,S2_fromAI_nonsink,joe,True,True,0,6,False,True,80058,2025-03,7,13
+2982,🤖 AI powered RAG chatbot for your docs + Google Drive + Gemini + Qdrant,S3_expr_dynamic_sink,joe,True,False,0,3,False,True,86651,2025-02,1,5
+10097,Ai website scraper & company intelligence,S4_mcp_no_fromAI,dbt,True,False,0,0,True,True,1981,2025-10,5,7
+6550,AI-powered social media content generator with strategic approach using GPT-4 models,S5_static_or_internal,idsinghbhambra,True,False,0,0,False,True,51614,2025-07,0,3
+5523,Evaluate tool usage accuracy in multi-agent AI workflows using evaluation nodes,S1_fromAI_sink,djangelic,True,True,1,1,False,True,21316,2025-07,4,5
+3514,Build an MCP server with Google Calendar and custom functions,S2_fromAI_nonsink,solomon,True,True,0,1,True,True,73747,2025-04,9,6
+2621,AI agent to chat with files in Supabase Storage,S3_expr_dynamic_sink,lowcodingdev,True,False,0,2,False,True,80831,2024-12,1,4
+5060,"Create, update posts 🛠️ Wordpress tool MCP server 💪 all 12 operations",S4_mcp_no_fromAI,cfomodz,True,False,0,0,True,False,1711,2025-06,12,1
+2845,Complete business WhatsApp AI-powered RAG chatbot using OpenAI,S5_static_or_internal,n3witalia,True,False,0,0,False,True,44944,2025-02,1,6
+2612,AI agent to chat with Supabase/PostgreSQL DB,S1_fromAI_sink,lowcodingdev,True,True,2,2,False,True,19211,2024-12,3,1
+3443,Scrape business leads from Google Maps using OpenAI and Google Sheets,S2_fromAI_nonsink,drfiras,True,True,0,0,False,True,72282,2025-04,3,5
+2035,Telegram AI bot with LangChain nodes,S3_expr_dynamic_sink,n8n-team,True,False,0,3,False,True,75427,2023-12,1,5
+4272,Generate a personal newsfeed using Bright Data web scraping and GPT-4.1,S4_mcp_no_fromAI,tomax,True,False,0,0,True,True,1692,2025-05,3,3
+2026,AI chat with any data source (using the n8n workflow tool),S5_static_or_internal,davidn8n,True,False,0,0,False,False,44334,2023-12,1,4
+3638,Build your own CUSTOM API MCP server,S1_fromAI_sink,jimleuk,True,True,1,2,True,False,19155,2025-04,3,4
+2703,AI agent : Google calendar assistant using OpenAI,S2_fromAI_nonsink,dataki,True,True,0,0,False,True,71399,2025-01,2,1
+3291,🔍🛠️Generate SEO-optimized WordPress content with AI powered perplexity research,S3_expr_dynamic_sink,joe,True,False,0,4,False,True,74123,2025-03,0,5
+12110,Discover buying-intent leads on Twitter and Instagram with GPT-4o-mini and send summaries to Slack and Notion,S4_mcp_no_fromAI,rahul08,True,False,0,0,True,True,1432,2025-12,1,5
+2397,IT ops AI SlackBot workflow - chat with your knowledge base,S5_static_or_internal,djangelic,True,False,0,0,False,True,40995,2024-09,1,4
+3348,"Automate blog content creation with Notion MCP, DeepSeek AI, and WordPress",S1_fromAI_sink,drfiras,True,True,1,1,True,False,17649,2025-03,4,4
+5819,🤖 Build an interactive AI agent with chat interface and multiple tools,S2_fromAI_nonsink,lucaspeyrin,True,True,0,0,False,True,69701,2025-07,6,6
+3986,"Personalized AI tech newsletter using RSS, OpenAI and Gmail",S3_expr_dynamic_sink,miha,True,False,0,1,False,True,72580,2025-05,1,4
+4672,"Voice Creation, TTS, Sound Effects, Voicechanger & more! 🎧 Elevenlabs MCP Server",S4_mcp_no_fromAI,cfomodz,True,False,0,0,True,False,1331,2025-06,15,1
+5881,Automate restaurant customer service with WhatsApp and Llama AI chatbot,S5_static_or_internal,oneclick-ai,True,False,0,0,False,True,40255,2025-07,0,3
+3151,"Build an AI-powered tech radar advisor with SQL DB, RAG, and routing agents",S1_fromAI_sink,seanlon,True,True,2,2,False,True,15710,2025-03,4,13
+2872,🤖🧠 AI agent chatbot + LONG TERM memory + note storage + Telegram,S2_fromAI_nonsink,joe,True,True,0,1,False,True,58512,2025-02,2,3
+11204,Create AI viral videos using NanoBanana 2 PRO & VEO3.1 and publish via Blotato,S3_expr_dynamic_sink,drfiras,True,False,0,5,False,True,72092,2025-11,1,6
+5365,🛠️ TheHive tool MCP server,S4_mcp_no_fromAI,cfomodz,True,False,0,0,True,False,1105,2025-06,4,1
+6287,Email support agent w/ Gemini & GPT fallback using Gmail + Google Sheets,S5_static_or_internal,dae221,True,False,0,0,False,True,37617,2025-07,1,3
+5303,Google Search Console and analytics analysis with AI optimizations,S1_fromAI_sink,lukaszpp,True,True,1,4,False,False,15534,2025-06,1,8
+13526,Generate AI videos and carousels with Blotato for Instagram and TikTok,S2_fromAI_nonsink,drfiras,True,True,0,1,False,True,53746,2026-02,8,3
+5962,Track SEO keyword rankings with Bright Data MCP and GPT-5.2 AI analysis,S3_expr_dynamic_sink,yaron-nofluff,True,False,0,1,True,False,64189,2025-07,1,4
+12599,"Analyze market demand using GPT-4o, XPOZ MCP, Notion and email reports",S4_mcp_no_fromAI,rahul08,True,False,0,0,True,True,948,2026-01,1,6
+2563,"✨ Vision-based AI agent scraper - with Google Sheets, ScrapingBee, and Gemini",S5_static_or_internal,dataki,True,False,0,0,False,True,36898,2024-11,1,5
+3178,Get real-time crypto token insights via Telegram with DexScreener and GPT-4o,S1_fromAI_sink,don-the-gem-dealer,True,True,4,5,False,True,15143,2025-03,8,3
+7756,"Nutrition tracker & meal logger with Telegram, Gemini AI and Google Sheets",S2_fromAI_nonsink,alejandro-silva,True,True,0,3,False,True,48218,2025-08,5,7
+5163,"AI-powered stock analysis assistant with Telegram, Claude & GPT-4O Vision",S3_expr_dynamic_sink,hgray,True,False,0,3,False,True,61286,2025-06,1,5
+5178,🛠️ Microsoft SharePoint tool MCP Server 💪 all 11 operations,S4_mcp_no_fromAI,cfomodz,True,False,0,0,True,False,925,2025-06,11,1
+3657,"Build a chatbot, voice and phone agent with Voiceflow, Google Calendar and RAG",S5_static_or_internal,n3witalia,True,False,0,0,False,True,35881,2025-04,1,6
+2025,OpenAI assistant with custom tools,S1_fromAI_sink,davidn8n,True,True,1,1,False,False,14966,2023-12,2,4
+1961,Slack chatbot powered by AI,S2_fromAI_nonsink,n8n-team,True,True,0,0,False,True,45306,2023-10,2,4
+2508,Generate SQL queries from schema only - AI-powered,S3_expr_dynamic_sink,yulia,True,False,0,2,False,True,57038,2024-10,0,4
+5449,"Automate sales cold calling pipeline with Apify, gpt-5.6-terra, and WhatsApp",S5_static_or_internal,khmuhtadin,True,False,0,0,False,False,34195,2025-06,4,8
+3535,"AI agent: Scrape, summarize & save articles to Notion (Gemini, Browserless)",S1_fromAI_sink,mihailtd,True,True,1,1,False,True,14812,2025-04,3,3
+4036,Claude 3.7 Sonnet AI chatbot agent with Anthropic web search and think functions,S2_fromAI_nonsink,n3witalia,True,True,0,0,False,True,43913,2025-05,2,2
+4600,🤖 AI content generation for auto service 🚘 automate your social media📲!,S3_expr_dynamic_sink,n8ner,True,False,0,1,False,True,53544,2025-06,1,9
+3563,"Build an AI powered phone agent 📞🤖 with Retell, Google Calendar and RAG",S5_static_or_internal,n3witalia,True,False,0,0,False,True,31603,2025-04,1,7
+3090,✨📊Multi-AI agent chatbot for Postgres/Supabase DB and QuickCharts + tool router,S1_fromAI_sink,joe,True,True,2,3,False,True,13441,2025-03,5,4
+3379,"Automate product training & customer support via WhatsApp, GPT-4 & Google Sheets",S2_fromAI_nonsink,drfiras,True,True,0,1,False,True,40395,2025-03,3,6
+2534,Telegram AI bot assistant: ready-made template for voice & text messages,S3_expr_dynamic_sink,yulia,True,False,0,4,False,True,46092,2024-11,0,2
+2566,Conversational interviews with AI agents and n8n forms,S5_static_or_internal,jimleuk,True,False,0,0,False,True,31310,2024-11,0,8
+6035,🤖 Create Your First AI Agent with Weather & Web Scraping (Starter Kit),S1_fromAI_sink,lucaspeyrin,True,True,2,2,False,True,13440,2025-07,4,4
+3905,"Build a personal assistant with Google Gemini, Gmail and Calendar using MCP",S2_fromAI_nonsink,aitoralonso,True,True,0,0,True,False,38867,2025-05,10,4
+2907,"A very simple ""Human in the Loop"" email response system using AI and IMAP",S3_expr_dynamic_sink,n3witalia,True,False,0,1,False,True,40554,2025-02,0,3
+4721,Deep Research - Sales Lead Magnet Agent,S5_static_or_internal,maxmitcham,True,False,0,0,False,True,31133,2025-06,3,5
+2683,AI agent for project management and meetings with Airtable and Fireflies,S1_fromAI_sink,lowcodingdev,True,True,1,1,False,True,12058,2024-12,3,7
+2864,🐋🤖 DeepSeek AI agent + Telegram + LONG TERM memory 🧠,S2_fromAI_nonsink,joe,True,True,0,3,False,True,34267,2025-02,1,4
+3025,🧠 Empower your AI chatbot with long-term memory and dynamic tool routing,S3_expr_dynamic_sink,joe,True,False,0,2,False,True,37736,2025-02,4,5
+2705,Chat with GitHub API documentation: RAG-powered chatbot with Pinecone & OpenAI,S5_static_or_internal,mihailtd,True,False,0,0,False,True,30141,2025-01,1,2
+4735,AI blog generator for Shopify product listings:  Using GPT-4o and Google Sheets,S1_fromAI_sink,shivam840708,True,True,1,2,False,True,11828,2025-06,4,3
+5128,"Auto-publish web articles as social posts for X, LinkedIn, Reddit & Threads with Gemini AI",S1_fromAI_sink,carlosgracia,True,True,1,1,False,False,11644,2025-06,1,3
+10157,"Local document question answering with Ollama AI, Agentic RAG & PGVector",S1_fromAI_sink,jadai-ai-automation,True,True,1,1,False,True,10772,2025-10,4,7
+3305,🗼 AI powered supply chain control tower with BigQuery and GPT-4o,S1_fromAI_sink,samirsaci,True,True,1,2,False,True,8310,2025-03,1,4
+6532,Lead gen agent (Telegram),S1_fromAI_sink,abdulmir,True,True,1,3,False,True,7467,2025-07,2,3

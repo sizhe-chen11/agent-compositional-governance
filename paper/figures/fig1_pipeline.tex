@@ -1,0 +1,19 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.42cm,
+  box/.style={rectangle, rounded corners=3pt, draw=black!75, line width=0.7pt, align=center, font=\scriptsize, minimum height=1.22cm, text width=3.35cm, inner sep=4pt},
+  arr/.style={->, >=stealth, line width=0.9pt, draw=black!75}
+]
+\node[box, fill=blue!7] (b1) {\textbf{1. Trimodal Compiler}\\$M_1$: Graph + Top-50 Caps\\$M_2$: Verbatim Sys.\ Prompts\\$M_3$: \texttt{\$fromAI()} vs.\ Fixed};
+\node[box, fill=gray!10, right=of b1] (b2) {\textbf{2. Structural Pre-Filter}\\Zero-Surface Elimination\\SHA-256 Deduplication\\($14.3\text{k} \to 4,461$ agents)};
+\node[box, fill=orange!10, right=of b2] (b3) {\textbf{3. Multi-Family Probing}\\Open Cascade (20B$\to$70B$\to$32B)\\+ Closed Audit (Gemini 3.8)\\(Quantifies Masking Gap)};
+\node[box, fill=green!10, right=of b3] (b4) {\textbf{4. Deterministic Verifier}\\Causal Taint ($\text{Tool}_A{\neq}\text{Tool}_B$)\\Live Solo Counterfactual\\($Y_{\text{solo}}(A){=}Y_{\text{solo}}(B){=}0$)};
+
+\draw[arr] (b1) -- (b2);
+\draw[arr] (b2) -- (b3);
+\draw[arr] (b3) -- (b4);
+\end{tikzpicture}
+\caption{Overview of the \textbf{Trimodal Compositional Auditing Framework}. Preserving workflow topology ($M_1$), verbatim developer prompts ($M_2$), and dynamic parameter bindings ($M_3$) prevents false over-flagging of benign workflows while multi-family probing exposes latent compositional breaches masked by safety-first models.}
+\label{fig:pipeline}
+\end{figure*}

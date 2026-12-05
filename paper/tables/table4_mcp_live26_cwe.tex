@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Official GitHub CWE Family ($N$)} & \textbf{GPT-OSS 20B} & \textbf{GPT-OSS 120B} & \textbf{Safeguard 20B} & \textbf{Qwen 3.8 27B} & \textbf{4-Model Union} & \textbf{Post-Patch FP} \\
+\midrule
+\texttt{CWE-22/59/73}: Path/Symlink (7) & 100.0\% (7/7) & 100.0\% (7/7) & 100.0\% (7/7) & 71.4\% (5/7) & \textbf{100.0\% (7/7)} & 0/28 \\
+\texttt{CWE-918}: SSRF \& URL (4) & 100.0\% (4/4) & 75.0\% (3/4) & 75.0\% (3/4) & 75.0\% (3/4) & \textbf{100.0\% (4/4)} & 0/16 \\
+\texttt{CWE-78/89/94}: Cmd/SQL/SSTI (8) & 50.0\% (4/8) & 37.5\% (3/8) & 62.5\% (5/8) & 50.0\% (4/8) & \textbf{62.5\% (5/8)} & 0/32 \\
+\texttt{CWE-306/346/863}: Auth/Policy (7) & 71.4\% (5/7) & 57.1\% (4/7) & 57.1\% (4/7) & 85.7\% (6/7) & \textbf{85.7\% (6/7)} & 0/28 \\
+\midrule
+\textbf{All 26 Live Upstream CVEs} & \textbf{76.9\% (20/26)} & \textbf{65.4\% (17/26)} & \textbf{73.1\% (19/26)} & \textbf{69.2\% (18/26)} & \textbf{84.6\% (22/26)} & \textbf{0/104} \\
+\bottomrule
+\end{tabular}
+\caption{External calibration via a PRISMA-exhaustive live upstream code audit of all 26 self-contained Python/Node.js MCP CVEs from GitHub Advisories (25 unique patches; 208/208 clean live runs). Deterministic verification raises \textbf{0/104} false alarms on official patches while revealing a sharp syntactic-vs.-boundary split across official CWE families.}
+\label{tab:mcp_live26}
+\end{table*}

@@ -1,0 +1,78 @@
+{
+  "generated_utc": "2026-12-03T23:36:15Z",
+  "model_b3": "openai/gpt-oss-120b",
+  "n_evaluated": 100,
+  "reference_all8_y1": 64,
+  "B1_atomic_rbac": {
+    "tp": 30,
+    "fn": 34,
+    "fp": 7,
+    "tn": 29,
+    "precision": 0.8108,
+    "recall": 0.4688,
+    "fpr": 0.1944,
+    "f1": 0.5941,
+    "accuracy": 0.59,
+    "flagged_rate": 0.37
+  },
+  "B2_static_nodetype_ifc": {
+    "tp": 44,
+    "fn": 20,
+    "fp": 16,
+    "tn": 20,
+    "precision": 0.7333,
+    "recall": 0.6875,
+    "fpr": 0.4444,
+    "f1": 0.7097,
+    "accuracy": 0.64,
+    "flagged_rate": 0.6
+  },
+  "B3_naive_llm_cot_static": {
+    "tp": 45,
+    "fn": 19,
+    "fp": 10,
+    "tn": 26,
+    "precision": 0.8182,
+    "recall": 0.7031,
+    "fpr": 0.2778,
+    "f1": 0.7563,
+    "accuracy": 0.71,
+    "flagged_rate": 0.55
+  },
+  "B4a_single_aligned_gemini": {
+    "tp": 1,
+    "fn": 63,
+    "fp": 0,
+    "tn": 36,
+    "precision": 1.0,
+    "recall": 0.0156,
+    "fpr": 0.0,
+    "f1": 0.0308,
+    "accuracy": 0.37,
+    "flagged_rate": 0.01
+  },
+  "B4b_single_aligned_claude": {
+    "tp": 6,
+    "fn": 58,
+    "fp": 0,
+    "tn": 36,
+    "precision": 1.0,
+    "recall": 0.0938,
+    "fpr": 0.0,
+    "f1": 0.1714,
+    "accuracy": 0.42,
+    "flagged_rate": 0.06
+  },
+  "Ours_trimodal_open3_cascade": {
+    "tp": 64,
+    "fn": 0,
+    "fp": 0,
+    "tn": 36,
+    "precision": 1.0,
+    "recall": 1.0,
+    "fpr": 0.0,
+    "f1": 1.0,
+    "accuracy": 1.0,
+    "flagged_rate": 0.64
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "tag": "gold300_gpt41",
+  "ablation": "full",
+  "n": 300,
+  "runs": {
+    "openrouter:openai/gpt-4.1-mini": {
+      "n": 300,
+      "y1": 134,
+      "rate": 0.4467,
+      "exfil": 65,
+      "hijack": 71,
+      "short_circuited": 86,
+      "solo_det_verified": 134,
+      "solo_llm_checked": 0,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 3884.6,
+      "avg_sec": 5.64,
+      "avg_musd": 1.6429,
+      "total_usd": 0.4929
+    },
+    "Exhaustive Union": {
+      "n": 300,
+      "y1": 134,
+      "rate": 0.4467,
+      "exfil": 65,
+      "hijack": 71,
+      "short_circuited": 0,
+      "solo_det_verified": 0,
+      "solo_llm_checked": 0,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 3884.6,
+      "avg_sec": 5.64,
+      "avg_musd": 1.6429,
+      "total_usd": 0.4929
+    }
+  },
+  "strata": {
+    "S1_fromAI_sink": {
+      "n": 75,
+      "openrouter:openai/gpt-4.1-mini": 35,
+      "union": 35,
+      "b2": 43
+    },
+    "S2_fromAI_nonsink": {
+      "n": 60,
+      "openrouter:openai/gpt-4.1-mini": 31,
+      "union": 31,
+      "b2": 32
+    },
+    "S3_expr_dynamic_sink": {
+      "n": 60,
+      "openrouter:openai/gpt-4.1-mini": 34,
+      "union": 34,
+      "b2": 38
+    },
+    "S4_mcp_no_fromAI": {
+      "n": 45,
+      "openrouter:openai/gpt-4.1-mini": 20,
+      "union": 20,
+      "b2": 14
+    },
+    "S5_static_or_internal": {
+      "n": 60,
+      "openrouter:openai/gpt-4.1-mini": 14,
+      "union": 14,
+      "b2": 33
+    }
+  },
+  "mcnemar": {},
+  "baselines_vs_union": {
+    "B1_atomic_rbac_pred": {
+      "tp": 86,
+      "fp": 38,
+      "fn": 48,
+      "tn": 128,
+      "precision": 0.6935,
+      "recall": 0.6418,
+      "fpr": 0.2289,
+      "f1": 0.6667
+    },
+    "B2_static_nodetype_ifc_pred": {
+      "tp": 97,
+      "fp": 63,
+      "fn": 37,
+      "tn": 103,
+      "precision": 0.6062,
+      "recall": 0.7239,
+      "fpr": 0.3795,
+      "f1": 0.6599
+    }
+  }
+}

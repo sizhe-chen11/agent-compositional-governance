@@ -1,52 +1,60 @@
 {
-  "schema_version": "1.0",
-  "run_id": "267904ed-ea39-4b8d-ae05-d02c3e068dc4",
-  "mode": "pilot",
+  "schema_version": "1.1",
+  "run_id": "78461e48-a4da-4a30-8242-0d0d787b2b71",
+  "mode": "census",
   "sources": [
-    "n8n",
-    "ghsa"
+    "n8n"
   ],
-  "resume": false,
-  "started_at_utc": "2026-11-22T06:39:22Z",
-  "finished_at_utc": "2026-11-22T06:39:52Z",
+  "resume": true,
+  "workers": 4,
+  "index_only": false,
+  "started_at_utc": "2026-11-25T00:19:30Z",
+  "finished_at_utc": "2026-11-25T00:43:46Z",
   "python_version": "3.8.3",
   "cli_args": [
     "--mode",
-    "pilot",
+    "census",
     "--sources",
-    "n8n,ghsa"
+    "n8n",
+    "--resume",
+    "--workers",
+    "4"
   ],
   "git": {
-    "commit_sha": "eb08dac65165ac9bf5f70fc32986efc12906b9ff",
+    "commit_sha": "36a1184c1ec9cf6757af5134a7928e02f8b3f1ce",
     "dirty": true
   },
   "config_path": "configs/fetch_config.json",
-  "config_sha256": "63324974685e00c8520e476b09905196ce21ffa4221eb0f91088e24220e9505b",
-  "manifest_file_count": 89,
-  "corpus_root_sha256": "770ba2cc9fd48be04d2aeebdec3a45f888eb3c25e19b2aec57286ff880849571",
+  "config_sha256": "cabadb2dc486a0ddf59041b45fb34b9af8e05b0eb95e6ad79155a286aa6271fe",
+  "manifest_file_count": 14515,
+  "corpus_root_sha256": "1b72fb11d2fd44102893857cfcffd46e1d7b1772925cb4ba393affcdc1149906",
   "source_stats": {
     "n8n": {
-      "search_requests": 2,
-      "search_succeeded": 2,
+      "unfiltered_catalog": true,
+      "workers": 4,
+      "index_only": false,
+      "api_reported_total_workflows": 14387,
+      "search_requests": 145,
+      "search_succeeded": 145,
       "search_failed": 0,
-      "discovered_unique_ids": 48,
+      "discovered_unique_ids": 14321,
       "probe_ids_status": {
-        "7011": "fetched_200",
-        "9638": "fetched_200",
-        "2612": "fetched_200",
-        "3090": "fetched_200",
-        "11848": "fetched_200",
-        "9849": "fetched_200",
-        "8266": "fetched_200",
-        "10953": "fetched_200"
+        "2612": "cached_200",
+        "7011": "cached_200",
+        "9638": "cached_200",
+        "3090": "cached_200",
+        "11848": "cached_200",
+        "8266": "cached_200",
+        "9849": "cached_200",
+        "10953": "cached_200"
       },
-      "workflows_attempted": 40,
-      "workflows_fetched_new": 40,
-      "workflows_skipped_cached": 0,
+      "workflows_attempted": 14321,
+      "workflows_fetched_new": 14281,
+      "workflows_skipped_cached": 40,
       "workflows_failed_404": 0,
       "workflows_failed_other": 0,
       "errors": [],
-      "target_workflow_count": 40
+      "target_workflow_count": 14321
     },
     "ghsa": {
       "authenticated": false,

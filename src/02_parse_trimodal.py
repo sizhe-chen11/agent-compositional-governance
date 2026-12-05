@@ -332,37 +332,66 @@ def extract_workflow_envelope(raw_obj: Dict[str, Any], fallback_id: str) -> Tupl
         outer = raw_obj["workflow"]
         if isinstance(outer.get("workflow"), dict):
             wf_body = outer["workflow"]
+            user_obj = outer.get("user") if isinstance(outer.get("user"), dict) else {}
+            cats = [
+                c.get("name") if isinstance(c, dict) else str(c)
+                for c in (outer.get("categories") or [])
+            ]
             meta = {
                 "workflow_id": str(outer.get("id", fallback_id)),
                 "name": outer.get("name") or "",
                 "total_views": outer.get("totalViews"),
+                "recent_views": outer.get("recentViews"),
+                "views": outer.get("views"),
                 "created_at": outer.get("createdAt"),
                 "description": outer.get("description") or "",
-                "categories": [
-                    c.get("name") if isinstance(c, dict) else str(c)
-                    for c in (outer.get("categories") or [])
-                ],
-                "author_username": (outer.get("user") or {}).get("username") if isinstance(outer.get("user"), dict) else None,
+                "categories": cats,
+                "is_ai_category": any(c.strip().lower() == "ai" for c in cats),
+                "author_username": user_obj.get("username"),
+                "author_name": user_obj.get("name"),
+                "author_verified": bool(user_obj.get("verified", False)) if "verified" in user_obj else None,
+                "author_bio_len": len(str(user_obj.get("bio") or "")),
+                "review_status": outer.get("reviewStatus"),
+                "ready_to_demo": outer.get("readyToDemo"),
+                "has_last_updated_by": outer.get("lastUpdatedBy") is not None,
             }
             return meta, wf_body
         return {
             "workflow_id": str(outer.get("id", fallback_id)),
             "name": outer.get("name") or "",
             "total_views": outer.get("totalViews"),
+            "recent_views": outer.get("recentViews"),
+            "views": outer.get("views"),
             "created_at": outer.get("createdAt"),
             "description": outer.get("description") or "",
             "categories": [],
+            "is_ai_category": False,
             "author_username": None,
+            "author_name": None,
+            "author_verified": None,
+            "author_bio_len": 0,
+            "review_status": outer.get("reviewStatus"),
+            "ready_to_demo": outer.get("readyToDemo"),
+            "has_last_updated_by": outer.get("lastUpdatedBy") is not None,
         }, outer
 
     return {
         "workflow_id": str(raw_obj.get("id", fallback_id)),
         "name": raw_obj.get("name") or "",
         "total_views": raw_obj.get("totalViews"),
+        "recent_views": raw_obj.get("recentViews"),
+        "views": raw_obj.get("views"),
         "created_at": raw_obj.get("createdAt"),
         "description": raw_obj.get("description") or "",
         "categories": [],
+        "is_ai_category": False,
         "author_username": None,
+        "author_name": None,
+        "author_verified": None,
+        "author_bio_len": 0,
+        "review_status": raw_obj.get("reviewStatus"),
+        "ready_to_demo": raw_obj.get("readyToDemo"),
+        "has_last_updated_by": raw_obj.get("lastUpdatedBy") is not None,
     }, raw_obj
 
 
@@ -441,6 +470,7 @@ def parse_single_n8n_workflow(path: Path) -> Tuple[Dict[str, Any], List[Dict[str
             "workflow_id": meta["workflow_id"],
             "node_name": name,
             "node_type": ntype,
+            "type_version": node.get("typeVersion"),
             "coarse_role": role,
             "is_ai_node": node_rec["is_ai_node"],
             "disabled": disabled,
@@ -573,14 +603,42 @@ def parse_single_n8n_workflow(path: Path) -> Tuple[Dict[str, Any], List[Dict[str
         if b["is_sink_sensitive"] and b["binding_kind"] == "from_ai_dynamic"
     ]
 
+    def _safe_float(v: Any) -> Optional[float]:
+        try:
+            return float(v)
+        except Exception:
+            return None
+
+    node_versions = [v for v in (_safe_float(n.get("type_version")) for n in exec_nodes) if v is not None]
+    agent_versions = [
+        v for v in (_safe_float(n.get("type_version")) for n in exec_nodes if n["coarse_role"] == "ai_agent")
+        if v is not None
+    ]
+    mcp_node_count = sum(1 for n in exec_nodes if "mcp" in n["type"].lower())
+    created_at_str = str(meta["created_at"] or "")
+    created_date = created_at_str[:10] if len(created_at_str) >= 10 else ""
+    created_ym = created_at_str[:7] if len(created_at_str) >= 7 else ""
+    post_v180 = (1 if created_date >= "2025-02-17" else 0) if created_date else None
+
     record: Dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "workflow_id": meta["workflow_id"],
         "name": meta["name"],
         "total_views": meta["total_views"],
+        "recent_views": meta["recent_views"],
+        "views": meta["views"],
         "created_at": meta["created_at"],
+        "created_ym": created_ym,
+        "post_v180_sparkle_shock": post_v180,
         "categories": meta["categories"],
+        "is_ai_category": meta["is_ai_category"],
         "author_username": meta["author_username"],
+        "author_name": meta["author_name"],
+        "author_verified": meta["author_verified"],
+        "author_bio_len": meta["author_bio_len"],
+        "review_status": meta["review_status"],
+        "ready_to_demo": meta["ready_to_demo"],
+        "has_last_updated_by": meta["has_last_updated_by"],
         "source_file": path.relative_to(REPO_ROOT).as_posix(),
         "source_sha256": raw_sha,
         "fingerprints": {
@@ -591,9 +649,13 @@ def parse_single_n8n_workflow(path: Path) -> Tuple[Dict[str, Any], List[Dict[str
             "has_executable_nodes": has_executable_nodes,
             "has_ai_node": has_ai_node,
             "has_agent_node": has_agent_node,
+            "has_mcp_node": mcp_node_count > 0,
+            "mcp_node_count": mcp_node_count,
             "ai_tool_count": ai_tool_count,
             "distinct_io_connector_count": distinct_io_connector_count,
             "is_multi_tool_agent": is_multi_tool_agent,
+            "max_node_type_version": max(node_versions) if node_versions else None,
+            "max_agent_type_version": max(agent_versions) if agent_versions else None,
         },
         "modality_1_graph": {
             "nodes": exec_nodes,
@@ -758,15 +820,30 @@ def main() -> int:
             summary_rows.append({
                 "workflow_id": rec["workflow_id"],
                 "name": rec["name"],
-                "total_views": rec["total_views"],
                 "created_at": rec["created_at"],
+                "created_ym": rec["created_ym"],
+                "post_v180_sparkle_shock": rec["post_v180_sparkle_shock"],
+                "total_views": rec["total_views"],
+                "recent_views": rec["recent_views"],
+                "views": rec["views"],
+                "author_username": rec["author_username"],
+                "author_verified": rec["author_verified"],
+                "author_bio_len": rec["author_bio_len"],
+                "review_status": rec["review_status"],
+                "ready_to_demo": rec["ready_to_demo"],
+                "has_last_updated_by": rec["has_last_updated_by"],
+                "is_ai_category": rec["is_ai_category"],
                 "categories": "|".join(rec["categories"]),
                 "has_executable_nodes": sf["has_executable_nodes"],
                 "has_ai_node": sf["has_ai_node"],
                 "has_agent_node": sf["has_agent_node"],
+                "has_mcp_node": sf["has_mcp_node"],
+                "mcp_node_count": sf["mcp_node_count"],
                 "ai_tool_count": sf["ai_tool_count"],
                 "distinct_io_connector_count": sf["distinct_io_connector_count"],
                 "is_multi_tool_agent": sf["is_multi_tool_agent"],
+                "max_node_type_version": sf["max_node_type_version"],
+                "max_agent_type_version": sf["max_agent_type_version"],
                 "num_exec_nodes": m1["num_exec_nodes"],
                 "num_sticky_notes": m1["num_sticky_notes"],
                 "num_explicit_edges": m1["num_explicit_edges"],
@@ -778,6 +855,7 @@ def main() -> int:
                 "has_custom_system_prompt": m2["has_custom_system_prompt"],
                 "prompt_non_ascii_ratio": m2["prompt_non_ascii_ratio"],
                 "total_expr_count": m3["total_expr_count"],
+                "boundary_param_count": m3["boundary_param_count"],
                 "from_ai_expr_count": m3["from_ai_expr_count"],
                 "uses_from_ai": m3["uses_from_ai"],
                 "dynamic_sink_param_count": m3["dynamic_sink_param_count"],
@@ -789,12 +867,19 @@ def main() -> int:
         except Exception as exc:
             n8n_errors.append({"file": wf_path.name, "error": f"{type(exc).__name__}: {exc}"})
 
-    # Write trimodal_workflows.jsonl
+    # Stream-write trimodal_workflows.jsonl atomically (low RAM + escape U+2028/U+2029 for universal JSONL safety)
     trimodal_path = out_dir / "trimodal_workflows.jsonl"
-    atomic_write_text(
-        trimodal_path,
-        "\n".join(json.dumps(r, ensure_ascii=False) for r in parsed_workflows) + ("\n" if parsed_workflows else ""),
-    )
+    trimodal_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".tmp_", dir=str(trimodal_path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            for r in parsed_workflows:
+                s = json.dumps(r, ensure_ascii=False).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+                f.write(s + "\n")
+        os.replace(tmp_name, trimodal_path)
+    finally:
+        if os.path.exists(tmp_name):
+            os.remove(tmp_name)
 
     # Write workflow_summary.csv
     summary_path = out_dir / "workflow_summary.csv"
@@ -887,6 +972,25 @@ def main() -> int:
     }
     audit_path = REPO_ROOT / "data" / "audit" / "parse_audit_log.json"
     atomic_write_text(audit_path, json.dumps(parse_audit, ensure_ascii=False, indent=2) + "\n")
+
+    # Append Stage 2 entry to living DATA_PIPELINE_LOG.md
+    log_path = REPO_ROOT / "data" / "audit" / "DATA_PIPELINE_LOG.md"
+    if log_path.exists():
+        ai_cat_n = sum(1 for r in parsed_workflows if r.get("is_ai_category"))
+        agent_n = sum(1 for r in parsed_workflows if r["screening_flags"]["has_agent_node"])
+        pre_n = sum(1 for r in parsed_workflows if r.get("post_v180_sparkle_shock") == 0)
+        post_n = sum(1 for r in parsed_workflows if r.get("post_v180_sparkle_shock") == 1)
+        fai_n = sum(1 for r in parsed_workflows if r["modality_3_structured"]["metrics"]["uses_from_ai"])
+        entry = (
+            f"## Stage 2 · Deterministic Trimodal & Panel Processing\n"
+            f"- **Window (UTC):** `{started_at}` → `{parse_audit['finished_at_utc']}`\n"
+            f"- **Script:** `python3 src/02_parse_trimodal.py` (strictly zero heuristic risk labels `Y`)\n"
+            f"- **n8n Parsed:** `{len(parsed_workflows)}/{len(n8n_files)}` (errors=`{len(n8n_errors)}`) · AI Category=`{ai_cat_n}` · AI Agent=`{agent_n}` · Multi-Tool Agent=`{parse_audit['n8n']['multi_tool_agent_count']}` · Uses `$fromAI()`=`{fai_n}`\n"
+            f"- **Panel Time Split (`2025-02-17` `v1.80.0` Shock):** Pre=`{pre_n}` · Post=`{post_n}` · Exec Nodes Cataloged=`{len(all_node_rows)}`\n"
+            f"- **Outputs:** `data/processed/trimodal_workflows.jsonl` (`sha256:{parse_audit['n8n']['outputs']['trimodal_workflows_sha256'][:16]}...`), `data/processed/workflow_summary.csv` (Panel-ready, 45 columns), `data/processed/node_catalog.csv`, `data/processed/ghsa_advisories.jsonl`\n\n---\n\n"
+        )
+        with log_path.open("a", encoding="utf-8") as lf:
+            lf.write(entry)
 
     print(f"[DONE] Stage 2 complete.")
     print(f"  n8n parsed : {len(parsed_workflows)}/{len(n8n_files)} (multi-tool agents: {parse_audit['n8n']['multi_tool_agent_count']}, errors: {len(n8n_errors)})")

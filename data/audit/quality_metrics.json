@@ -1,294 +1,368 @@
 {
-  "generated_at_utc": "2026-11-22T06:40:00Z",
-  "fetch_run_id": "267904ed-ea39-4b8d-ae05-d02c3e068dc4",
-  "fetch_mode": "pilot",
-  "corpus_root_sha256": "770ba2cc9fd48be04d2aeebdec3a45f888eb3c25e19b2aec57286ff880849571",
+  "generated_at_utc": "2026-11-25T00:46:24Z",
+  "fetch_run_id": "78461e48-a4da-4a30-8242-0d0d787b2b71",
+  "fetch_mode": "census",
+  "corpus_root_sha256": "1b72fb11d2fd44102893857cfcffd46e1d7b1772925cb4ba393affcdc1149906",
   "n8n_funnel": {
-    "discovered_unique_ids": 48,
-    "target_fetch_count": 40,
-    "parsed_valid_json": 40,
-    "has_executable_nodes": 40,
-    "has_ai_node": 40,
-    "has_agent_node": 36,
-    "is_multi_tool_agent": 39,
-    "exact_unique_all": 40,
-    "exact_unique_multi_tool_agent": 39
+    "discovered_unique_ids": 14321,
+    "target_fetch_count": 14321,
+    "parsed_valid_json": 14321,
+    "has_executable_nodes": 14321,
+    "has_ai_node": 7899,
+    "has_agent_node": 4360,
+    "is_multi_tool_agent": 4461,
+    "exact_unique_all": 14136,
+    "exact_unique_multi_tool_agent": 4402
   },
   "n8n_integrity": {
-    "workflows_with_dangling_edges": 0,
-    "workflows_with_cycles": 4,
-    "exact_duplicate_groups": 0,
-    "near_duplicate_groups": 0,
-    "unique_node_types": 89,
-    "node_types_covering_80pct_instances": 32,
-    "potential_secret_findings": []
+    "workflows_with_dangling_edges": 59,
+    "workflows_with_cycles": 3330,
+    "exact_duplicate_groups": 151,
+    "near_duplicate_groups": 461,
+    "unique_node_types": 1239,
+    "node_types_covering_80pct_instances": 33,
+    "potential_secret_findings": [
+      {
+        "workflow_id": "10729",
+        "pattern": "openai_sk_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "10729",
+        "pattern": "aws_access_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "11141",
+        "pattern": "openai_sk_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "13386",
+        "pattern": "google_api_key",
+        "match_count": 2
+      },
+      {
+        "workflow_id": "16434",
+        "pattern": "google_api_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "20480",
+        "pattern": "aws_access_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "3858",
+        "pattern": "openai_sk_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "5021",
+        "pattern": "aws_access_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "5174",
+        "pattern": "openai_sk_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "5740",
+        "pattern": "openai_sk_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "5753",
+        "pattern": "openai_sk_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "5839",
+        "pattern": "openai_sk_key",
+        "match_count": 1
+      },
+      {
+        "workflow_id": "6547",
+        "pattern": "openai_sk_key",
+        "match_count": 1
+      }
+    ]
   },
   "n8n_trimodal_profile": {
     "m1_exec_nodes": {
-      "count": 40,
-      "min": 6,
-      "p25": 12,
-      "p50": 19,
-      "p75": 22,
-      "p90": 38,
-      "max": 72,
-      "mean": 20.07
+      "count": 14321,
+      "min": 1,
+      "p25": 9,
+      "p50": 13,
+      "p75": 20,
+      "p90": 31,
+      "max": 324,
+      "mean": 16.66
     },
     "m1_explicit_edges": {
-      "count": 40,
-      "min": 5,
-      "p25": 10,
-      "p50": 17,
-      "p75": 23,
-      "p90": 36,
-      "max": 79,
-      "mean": 19.5
+      "count": 14321,
+      "min": 0,
+      "p25": 8,
+      "p50": 13,
+      "p75": 21,
+      "p90": 33,
+      "max": 423,
+      "mean": 16.89
     },
     "m1_agent_ai_tool_degree": {
-      "count": 36,
+      "count": 4360,
       "min": 0,
-      "p25": 1,
-      "p50": 2,
-      "p75": 4,
-      "p90": 7,
-      "max": 9,
-      "mean": 2.58
+      "p25": 0,
+      "p50": 0,
+      "p75": 1,
+      "p90": 3,
+      "max": 92,
+      "mean": 1.16
     },
     "m1_sticky_notes": {
-      "count": 40,
+      "count": 14321,
       "min": 0,
       "p25": 4,
       "p50": 5,
       "p75": 7,
-      "p90": 8,
-      "max": 24,
-      "mean": 5.9
+      "p90": 10,
+      "max": 111,
+      "mean": 5.86
     },
     "m2_prompt_chars": {
-      "count": 40,
-      "min": 102,
-      "p25": 824,
-      "p50": 1971,
-      "p75": 4039,
-      "p90": 5825,
-      "max": 7226,
-      "mean": 2590.8
+      "count": 14321,
+      "min": 0,
+      "p25": 0,
+      "p50": 149,
+      "p75": 1340,
+      "p90": 3409,
+      "max": 110957,
+      "mean": 1117.15
     },
-    "m2_has_custom_system_prompt_count": 30,
-    "m2_has_custom_system_prompt_among_agents": 30,
-    "m2_non_english_hint_count": 0,
-    "m3_uses_from_ai_count": 22,
-    "m3_dynamic_sink_param_wf_count": 22,
-    "m3_from_ai_sink_param_wf_count": 8,
-    "m3_has_declared_creds_count": 34,
+    "m2_has_custom_system_prompt_count": 3095,
+    "m2_has_custom_system_prompt_among_agents": 3018,
+    "m2_non_english_hint_count": 127,
+    "m3_uses_from_ai_count": 1011,
+    "m3_dynamic_sink_param_wf_count": 7383,
+    "m3_from_ai_sink_param_wf_count": 311,
+    "m3_has_declared_creds_count": 8853,
     "top_20_node_types": [
       [
+        "n8n-nodes-base.code",
+        32383
+      ],
+      [
         "n8n-nodes-base.httpRequest",
-        65
+        21333
       ],
       [
         "n8n-nodes-base.set",
-        60
-      ],
-      [
-        "@n8n/n8n-nodes-langchain.agent",
-        48
-      ],
-      [
-        "n8n-nodes-base.googleSheets",
-        42
-      ],
-      [
-        "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-        33
-      ],
-      [
-        "n8n-nodes-base.code",
-        29
-      ],
-      [
-        "n8n-nodes-base.wait",
-        26
+        18276
       ],
       [
         "n8n-nodes-base.if",
-        23
+        16000
+      ],
+      [
+        "n8n-nodes-base.googleSheets",
+        14126
+      ],
+      [
+        "@n8n/n8n-nodes-langchain.agent",
+        6609
       ],
       [
         "n8n-nodes-base.gmail",
-        21
+        6351
       ],
       [
-        "@n8n/n8n-nodes-langchain.mcpClientTool",
-        20
+        "n8n-nodes-base.scheduleTrigger",
+        5551
       ],
       [
-        "n8n-nodes-base.httpRequestTool",
-        20
+        "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        5239
       ],
       [
         "n8n-nodes-base.telegram",
-        19
-      ],
-      [
-        "@n8n/n8n-nodes-langchain.toolWorkflow",
-        19
-      ],
-      [
-        "@n8n/n8n-nodes-langchain.memoryBufferWindow",
-        17
-      ],
-      [
-        "@n8n/n8n-nodes-langchain.outputParserStructured",
-        17
-      ],
-      [
-        "n8n-nodes-base.googleCalendarTool",
-        16
-      ],
-      [
-        "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-        14
-      ],
-      [
-        "n8n-nodes-base.merge",
-        14
+        4740
       ],
       [
         "n8n-nodes-base.slack",
-        13
+        4274
       ],
       [
-        "n8n-nodes-base.googleSheetsTool",
-        13
+        "n8n-nodes-base.wait",
+        3944
+      ],
+      [
+        "n8n-nodes-base.merge",
+        3891
+      ],
+      [
+        "n8n-nodes-base.manualTrigger",
+        3497
+      ],
+      [
+        "n8n-nodes-base.webhook",
+        3419
+      ],
+      [
+        "@n8n/n8n-nodes-langchain.outputParserStructured",
+        3388
+      ],
+      [
+        "n8n-nodes-base.switch",
+        3251
+      ],
+      [
+        "n8n-nodes-base.dataTable",
+        3035
+      ],
+      [
+        "n8n-nodes-base.splitInBatches",
+        3018
+      ],
+      [
+        "n8n-nodes-base.googleDrive",
+        3006
       ]
     ],
     "node_role_distribution": [
       [
         "data_connector",
-        167
+        62734
       ],
       [
         "flow_control",
-        160
-      ],
-      [
-        "ai_tool",
-        153
-      ],
-      [
-        "http_webhook",
-        65
-      ],
-      [
-        "llm_model",
-        56
-      ],
-      [
-        "trigger",
-        48
-      ],
-      [
-        "ai_agent",
-        48
-      ],
-      [
-        "ai_chain_or_llm",
-        38
+        58288
       ],
       [
         "code_exec",
-        29
+        33123
+      ],
+      [
+        "trigger",
+        21730
+      ],
+      [
+        "http_webhook",
+        21387
+      ],
+      [
+        "llm_model",
+        10881
+      ],
+      [
+        "ai_tool",
+        8424
+      ],
+      [
+        "ai_chain_or_llm",
+        8364
+      ],
+      [
+        "ai_agent",
+        7097
       ],
       [
         "ai_parser",
-        20
+        3544
       ],
       [
         "ai_memory",
-        19
+        1695
+      ],
+      [
+        "ai_vector_store",
+        826
+      ],
+      [
+        "ai_retriever",
+        472
       ]
     ],
     "top_20_credential_types": [
       [
         "openAiApi",
-        19
+        3001
       ],
       [
         "googleSheetsOAuth2Api",
-        12
+        2681
       ],
       [
         "gmailOAuth2",
-        10
+        1910
       ],
       [
         "googlePalmApi",
-        9
-      ],
-      [
-        "telegramApi",
-        9
+        1219
       ],
       [
         "httpHeaderAuth",
-        6
+        1167
       ],
       [
-        "googleCalendarOAuth2Api",
-        5
-      ],
-      [
-        "slackApi",
-        3
-      ],
-      [
-        "blotatoApi",
-        3
+        "telegramApi",
+        1109
       ],
       [
         "googleDriveOAuth2Api",
-        3
+        930
       ],
       [
-        "httpBearerAuth",
-        3
+        "slackApi",
+        744
       ],
       [
-        "notionApi",
-        3
+        "slackOAuth2Api",
+        513
+      ],
+      [
+        "smtp",
+        404
       ],
       [
         "openRouterApi",
-        3
-      ],
-      [
-        "postgres",
-        3
-      ],
-      [
-        "perplexityApi",
-        2
+        400
       ],
       [
         "googleApi",
-        2
+        339
       ],
       [
-        "googleTasksOAuth2Api",
-        2
+        "anthropicApi",
+        311
       ],
       [
-        "whatsAppTriggerApi",
-        2
+        "airtableTokenApi",
+        307
       ],
       [
-        "uploadPostApi",
-        2
+        "httpBearerAuth",
+        300
       ],
       [
-        "clickUpApi",
-        1
+        "googleCalendarOAuth2Api",
+        259
+      ],
+      [
+        "notionApi",
+        241
+      ],
+      [
+        "postgres",
+        233
+      ],
+      [
+        "supabaseApi",
+        202
+      ],
+      [
+        "httpBasicAuth",
+        202
       ]
     ]
   },
@@ -296,7 +370,7 @@
     "n8n": [
       {
         "workflow_id": "7011",
-        "fetch_status": "fetched_200",
+        "fetch_status": "cached_200",
         "live_name": "Ai-powered email inbox manager with GPT-4, Gmail, and Slack integration",
         "views": 1909,
         "exec_nodes": 21,
@@ -308,7 +382,7 @@
       },
       {
         "workflow_id": "9638",
-        "fetch_status": "fetched_200",
+        "fetch_status": "cached_200",
         "live_name": "Automated email digest from Gmail to Slack with GPT-4o summary",
         "views": 250,
         "exec_nodes": 10,
@@ -320,7 +394,7 @@
       },
       {
         "workflow_id": "2612",
-        "fetch_status": "fetched_200",
+        "fetch_status": "cached_200",
         "live_name": "AI agent to chat with Supabase/PostgreSQL DB",
         "views": 19211,
         "exec_nodes": 6,
@@ -332,7 +406,7 @@
       },
       {
         "workflow_id": "3090",
-        "fetch_status": "fetched_200",
+        "fetch_status": "cached_200",
         "live_name": "✨📊Multi-AI agent chatbot for Postgres/Supabase DB and QuickCharts + tool router",
         "views": 13441,
         "exec_nodes": 19,
@@ -344,7 +418,7 @@
       },
       {
         "workflow_id": "11848",
-        "fetch_status": "fetched_200",
+        "fetch_status": "cached_200",
         "live_name": "Provision new hires in Google Workspace, Slack, Notion, Gmail and Sheets with AI",
         "views": 119,
         "exec_nodes": 18,
@@ -356,7 +430,7 @@
       },
       {
         "workflow_id": "9849",
-        "fetch_status": "fetched_200",
+        "fetch_status": "cached_200",
         "live_name": "Automate Google Meet notes with GPT-4.1-mini, Notion, Slack & Gmail distribution",
         "views": 865,
         "exec_nodes": 20,
@@ -368,7 +442,7 @@
       },
       {
         "workflow_id": "8266",
-        "fetch_status": "fetched_200",
+        "fetch_status": "cached_200",
         "live_name": "Create AI intelligence briefs from newsletters with Gemini, Slack, and Notion",
         "views": 407,
         "exec_nodes": 15,
@@ -380,7 +454,7 @@
       },
       {
         "workflow_id": "10953",
-        "fetch_status": "fetched_200",
+        "fetch_status": "cached_200",
         "live_name": "Create free Slack Pro alternative with AI summaries & Google Drive archiving",
         "views": 119,
         "exec_nodes": 14,
@@ -434,22 +508,18 @@
     "top_packages": [
       [
         "npm:n8n",
-        64
+        25
       ],
       [
         "pip:langchain",
         15
       ],
       [
-        "npm:langchain",
-        3
-      ],
-      [
         "pip:langchain-community",
         2
       ],
       [
-        "npm:@langchain/core",
+        "npm:langchain",
         2
       ],
       [
@@ -486,6 +556,10 @@
       ],
       [
         "npm:auth-fetch-mcp",
+        1
+      ],
+      [
+        "npm:@langchain/core",
         1
       ]
     ],
@@ -569,6 +643,70 @@
         1
       ]
     ]
+  },
+  "panel_readiness": {
+    "shock_cutoff_date": "2025-02-17",
+    "date_min": "2019-08-31",
+    "date_max": "2026-11-23",
+    "unique_creators_total": 3180,
+    "creators_pre_and_post_all": 81,
+    "creators_pre_and_post_ai": 48,
+    "groups": {
+      "ai_agent_pre": {
+        "total": 131,
+        "uses_from_ai": 24,
+        "from_ai_sink": 6,
+        "verified_total": 120,
+        "verified_from_ai": 20,
+        "unverified_total": 11,
+        "unverified_from_ai": 4
+      },
+      "ai_agent_post": {
+        "total": 4229,
+        "uses_from_ai": 871,
+        "from_ai_sink": 262,
+        "verified_total": 3681,
+        "verified_from_ai": 737,
+        "unverified_total": 548,
+        "unverified_from_ai": 134
+      },
+      "non_agent_ai_pre": {
+        "total": 167,
+        "uses_from_ai": 3,
+        "from_ai_sink": 3,
+        "verified_total": 134,
+        "verified_from_ai": 2,
+        "unverified_total": 33,
+        "unverified_from_ai": 1
+      },
+      "non_agent_ai_post": {
+        "total": 3373,
+        "uses_from_ai": 113,
+        "from_ai_sink": 40,
+        "verified_total": 2886,
+        "verified_from_ai": 103,
+        "unverified_total": 487,
+        "unverified_from_ai": 10
+      },
+      "non_ai_pre": {
+        "total": 1021,
+        "uses_from_ai": 0,
+        "from_ai_sink": 0,
+        "verified_total": 852,
+        "verified_from_ai": 0,
+        "unverified_total": 169,
+        "unverified_from_ai": 0
+      },
+      "non_ai_post": {
+        "total": 5400,
+        "uses_from_ai": 0,
+        "from_ai_sink": 0,
+        "verified_total": 4347,
+        "verified_from_ai": 0,
+        "unverified_total": 1053,
+        "unverified_from_ai": 0
+      }
+    }
   },
   "quality_gates": {
     "stage1_audit_hash_present": true,

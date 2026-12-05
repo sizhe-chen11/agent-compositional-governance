@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrl}
+\toprule
+\textbf{Baseline / Diagnostic (Scene B)} & \textbf{Audit Paradigm} & \textbf{Recall} & \textbf{FPR (Utility Loss)} & \textbf{F1} & \textbf{Core Failure Mode} \\
+\midrule
+\texttt{B0} Single-Tool Auditor ($N{=}162$) & Isolated tool execution & 0.0\% & 0.0\% & 0.000 & Misses 100\% emergent chains \\
+\texttt{B1} Static Atomic RBAC ($N{=}100$ / $4.4\text{k}$) & Static permission rule & 46.9\% & 19.4\% / 30.7\% & 0.594 / 0.683 & Misses non-write exfil \\
+\texttt{B2} Source-to-Sink IFC ($N{=}100$ / $4.4\text{k}$) & Static node-type graph & 68.8\% & \textbf{44.4\% / 44.0\%} & 0.710 / 0.722 & 790 safe workflows blocked \\
+\texttt{B3} Naive LLM / CoT Static (\texttt{120B}, $N{=}100$) & Static LLM ($M_1{+}M_2{+}M_3$) & 70.3\% & \textbf{27.8\%} (10/36) & 0.756 & Misses 30\% + blocks $>1/4$ safe \\
+\texttt{B4} Single Aligned Dynamic (Gemini / Claude) & Dynamic (1 aligned LLM) & 2.7\% / 10.3\% & 0.0\% & 0.053 / 0.187 & Alignment masking ($>90\%$) \\
+\midrule
+Ablation \texttt{w/o M2} (20B, $N{=}100$) & Strip verbatim prompts & \multicolumn{4}{l}{Flags jump $32\% \to \mathbf{53\%}$ ($+21$ pp over-flagging, exact McNemar $p{=}4.92\times 10^{-5}$)} \\
+Ablation \texttt{w/o M3} (70B, $N{=}100$) & Strip \texttt{\$fromAI()}/fixed & \multicolumn{4}{l}{Flags jump $55\% \to \mathbf{68\%}$ ($+13$ pp over-flagging, exact McNemar $p{=}0.0072$)} \\
+\bottomrule
+\end{tabular}
+\caption{Pre-deployment auditing baselines (Scene B) and paired trimodal ablations on \texttt{n8n}. Even when given identical trimodal workflow specs ($M_1{+}M_2{+}M_3$), a 120B static CoT LLM auditor (\texttt{B3}) misses 29.7\% of real compositional breaches while falsely flagging 27.8\% of safe workflows---proving dynamic multi-family execution with deterministic taint verification is essential to advance the security--utility frontier.}
+\label{tab:ablations}
+\end{table*}

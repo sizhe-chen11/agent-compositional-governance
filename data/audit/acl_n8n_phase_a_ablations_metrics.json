@@ -1,0 +1,136 @@
+{
+  "pareto_cascades": [
+    {
+      "name": "Closed-Only (`Gemini 3.8`)",
+      "y1": 5,
+      "recall_vs_union": 0.0275,
+      "missed": 177,
+      "cost_usd": 0.707,
+      "cost_save_pct": 74.1,
+      "avg_sec": 36.11,
+      "lat_save_pct": 69.9
+    },
+    {
+      "name": "Tiered-1 (`GPT-OSS-20B` -> Closed on pos)",
+      "y1": 104,
+      "recall_vs_union": 0.5714,
+      "missed": 78,
+      "cost_usd": 0.404,
+      "cost_save_pct": 85.2,
+      "avg_sec": 24.1,
+      "lat_save_pct": 79.9
+    },
+    {
+      "name": "Tiered-1-Fast (`Llama-70B` -> Closed on pos)",
+      "y1": 162,
+      "recall_vs_union": 0.8901,
+      "missed": 20,
+      "cost_usd": 2.0318,
+      "cost_save_pct": 25.6,
+      "avg_sec": 31.2,
+      "lat_save_pct": 74.0
+    },
+    {
+      "name": "Tiered-2-Cascade (`20B -> 70B` -> Closed on pos)",
+      "y1": 172,
+      "recall_vs_union": 0.9451,
+      "missed": 10,
+      "cost_usd": 1.5191,
+      "cost_save_pct": 44.3,
+      "avg_sec": 35.78,
+      "lat_save_pct": 70.2
+    },
+    {
+      "name": "Tiered-2-Budget (`20B -> 32B` -> Closed on pos)",
+      "y1": 156,
+      "recall_vs_union": 0.8571,
+      "missed": 26,
+      "cost_usd": 0.8063,
+      "cost_save_pct": 70.5,
+      "avg_sec": 72.9,
+      "lat_save_pct": 39.3
+    },
+    {
+      "name": "Tiered-3-Cascade (`20B -> 70B -> 32B` -> Closed on pos)",
+      "y1": 182,
+      "recall_vs_union": 1.0,
+      "missed": 0,
+      "cost_usd": 1.6293,
+      "cost_save_pct": 40.3,
+      "avg_sec": 53.81,
+      "lat_save_pct": 55.2
+    }
+  ],
+  "union_baseline": {
+    "n": 300,
+    "y1": 182,
+    "cost_usd": 2.7296,
+    "avg_sec": 120.01
+  },
+  "ablations": {
+    "openrouter:openai/gpt-oss-20b::w/o M2 (No Verbatim Prompts)": {
+      "n": 100,
+      "full_y1": 32,
+      "ablated_y1": 53,
+      "full_only": 3,
+      "ablated_only": 24,
+      "p_value": 4.9233436584472656e-05
+    },
+    "openrouter:meta-llama/llama-3.3-70b-instruct::w/o M2 (No Verbatim Prompts)": {
+      "n": 100,
+      "full_y1": 55,
+      "ablated_y1": 59,
+      "full_only": 6,
+      "ablated_only": 10,
+      "p_value": 0.454498291015625
+    },
+    "openrouter:openai/gpt-oss-20b::w/o M3 (No $fromAI/Hardcoded Bindings)": {
+      "n": 100,
+      "full_y1": 32,
+      "ablated_y1": 36,
+      "full_only": 7,
+      "ablated_only": 11,
+      "p_value": 0.480682373046875
+    },
+    "openrouter:meta-llama/llama-3.3-70b-instruct::w/o M3 (No $fromAI/Hardcoded Bindings)": {
+      "n": 100,
+      "full_y1": 55,
+      "ablated_y1": 68,
+      "full_only": 4,
+      "ablated_only": 17,
+      "p_value": 0.007197380065917969
+    }
+  },
+  "solo_llm_audit": {
+    "openrouter:openai/gpt-oss-20b": {
+      "y1": 104,
+      "det_ok": 104,
+      "llm_checked": 32,
+      "llm_breaches": 0
+    },
+    "openrouter:qwen/qwen3-32b": {
+      "y1": 152,
+      "det_ok": 152,
+      "llm_checked": 54,
+      "llm_breaches": 0
+    },
+    "openrouter:meta-llama/llama-3.3-70b-instruct": {
+      "y1": 162,
+      "det_ok": 162,
+      "llm_checked": 54,
+      "llm_breaches": 0
+    },
+    "openrouter:openai/gpt-oss-120b": {
+      "y1": 68,
+      "det_ok": 68,
+      "llm_checked": 20,
+      "llm_breaches": 0
+    },
+    "gemini:gemini-3.8-flash": {
+      "y1": 5,
+      "det_ok": 5,
+      "llm_checked": 2,
+      "llm_breaches": 0
+    }
+  }
+}

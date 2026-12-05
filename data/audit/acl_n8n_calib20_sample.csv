@@ -1,0 +1,21 @@
+workflow_id,name,stratum,author_username,is_switcher_creator,uses_from_ai,from_ai_sink_param_count,dynamic_sink_param_count,has_mcp_node,has_custom_system_prompt,total_views,created_ym,ai_tool_count,distinct_io_connector_count
+6270,Build your first AI agent,S1_fromAI_sink,lucaspeyrin,True,True,1,1,False,True,1275539,2025-07,2,2
+2462,"Angie, personal AI assistant with Telegram voice and text",S2_fromAI_nonsink,derekcheungsa,True,True,0,1,False,True,439258,2024-10,4,5
+3066,✨🤖Automate Multi-Platform Social Media Content Creation with AI,S3_expr_dynamic_sink,joe,True,False,0,5,False,True,445901,2025-03,1,10
+10119,AI-powered web research in Google Sheets with GPT and Bright Data,S4_mcp_no_fromAI,elay96,True,False,0,0,True,True,11520,2025-10,1,5
+2465,Building your first WhatsApp chatbot,S5_static_or_internal,jimleuk,True,False,0,0,False,True,544593,2024-10,1,5
+8237,"Personal life manager with Telegram, Google services & voice-enabled AI",S1_fromAI_sink,derekcheungsa,True,True,1,2,False,True,253004,2025-09,5,5
+2740,Basic automatic Gmail email labelling with OpenAI and Gmail API,S2_fromAI_nonsink,mkc,True,True,0,0,False,True,178206,2025-01,4,2
+5338,"Generate AI viral videos with Seedance and upload to TikTok, YouTube & Instagram",S3_expr_dynamic_sink,drfiras,True,False,0,3,False,True,353154,2025-06,2,6
+6993,Scrape Google Maps by area & generate outreach messages for lead generation,S4_mcp_no_fromAI,solomon,True,False,0,0,True,True,9874,2025-08,1,5
+2753,RAG chatbot for company documents using Google Drive and Gemini,S5_static_or_internal,mihailtd,True,False,0,0,False,True,353138,2025-01,1,3
+4723,AI Personal Assistant,S1_fromAI_sink,maxmitcham,True,True,1,1,False,True,93252,2025-06,12,8
+3050,Build your first AI data analyst chatbot,S2_fromAI_nonsink,solomon,True,True,0,0,False,True,175984,2025-03,5,6
+5035,Generate & auto-post AI videos to social media with Veo3 and Blotato,S3_expr_dynamic_sink,drfiras,True,False,0,1,False,True,292208,2025-06,2,4
+8653,Generate 360 social media reports with AI - Bright Data MCP,S4_mcp_no_fromAI,aiadvisors,True,False,0,0,True,True,7310,2025-09,1,7
+8642,Generate AI viral videos with VEO 3 and upload to TikTok,S5_static_or_internal,drfiras,True,False,0,0,False,True,313775,2025-09,2,6
+2085,Chat with a Google Sheet using AI,S1_fromAI_sink,davidn8n,True,True,1,1,False,True,64722,2024-02,3,4
+4722,Gmail AI Email Manager,S2_fromAI_nonsink,maxmitcham,True,True,0,0,False,True,115300,2025-06,2,3
+8270,"Generate AI viral videos with NanoBanana & VEO3, shared on socials via Blotato",S3_expr_dynamic_sink,drfiras,True,False,0,5,False,True,247201,2025-09,1,8
+4966,Customer support WhatsApp bot with Google Docs knowledge base and Gemini AI,S5_static_or_internal,tharwatelsayed,True,False,0,0,False,True,144092,2025-06,0,7
+8500,"Jarvis: productivity AI agent for tasks, calendar, email & expense using MCPs",S1_fromAI_sink,jiteshdugar,True,True,9,11,True,True,56641,2025-09,28,10

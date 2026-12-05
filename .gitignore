@@ -22,3 +22,7 @@ docs/jasmine_talk.pptx
 # Raw & heavy processed data artifacts (keep audit logs & manifests inspectable)
 data/raw/
 data/processed/
+
+# Standalone ACL Short Paper repo export (move out to sibling GitHub repo)
+export_acl_security_paradox/
+_push_acl_repo/

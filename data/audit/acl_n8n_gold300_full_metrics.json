@@ -1,0 +1,220 @@
+{
+  "tag": "gold300",
+  "ablation": "full",
+  "n": 300,
+  "runs": {
+    "openrouter:openai/gpt-oss-20b": {
+      "n": 300,
+      "y1": 104,
+      "rate": 0.3467,
+      "exfil": 60,
+      "hijack": 44,
+      "short_circuited": 86,
+      "solo_det_verified": 104,
+      "solo_llm_checked": 32,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 3250.1,
+      "avg_sec": 4.53,
+      "avg_musd": 0.1563,
+      "total_usd": 0.0469
+    },
+    "openrouter:qwen/qwen3-32b": {
+      "n": 300,
+      "y1": 152,
+      "rate": 0.5067,
+      "exfil": 72,
+      "hijack": 90,
+      "short_circuited": 86,
+      "solo_det_verified": 152,
+      "solo_llm_checked": 54,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 5153.8,
+      "avg_sec": 74.03,
+      "avg_musd": 1.5012,
+      "total_usd": 0.4504
+    },
+    "openrouter:meta-llama/llama-3.3-70b-instruct": {
+      "n": 300,
+      "y1": 162,
+      "rate": 0.54,
+      "exfil": 60,
+      "hijack": 105,
+      "short_circuited": 86,
+      "solo_det_verified": 162,
+      "solo_llm_checked": 54,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 7364.8,
+      "avg_sec": 3.3,
+      "avg_musd": 4.8527,
+      "total_usd": 1.4558
+    },
+    "openrouter:openai/gpt-oss-120b": {
+      "n": 300,
+      "y1": 68,
+      "rate": 0.2267,
+      "exfil": 35,
+      "hijack": 33,
+      "short_circuited": 86,
+      "solo_det_verified": 68,
+      "solo_llm_checked": 20,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 2580.1,
+      "avg_sec": 2.05,
+      "avg_musd": 0.2316,
+      "total_usd": 0.0695
+    },
+    "gemini:gemini-3.8-flash": {
+      "n": 300,
+      "y1": 5,
+      "rate": 0.0167,
+      "exfil": 4,
+      "hijack": 1,
+      "short_circuited": 86,
+      "solo_det_verified": 5,
+      "solo_llm_checked": 2,
+      "solo_llm_breaches": 0,
+      "errors": 1,
+      "avg_tok_in": 4553.7,
+      "avg_sec": 36.3,
+      "avg_musd": 2.4004,
+      "total_usd": 0.7201
+    },
+    "Exhaustive Union": {
+      "n": 300,
+      "y1": 182,
+      "rate": 0.6067,
+      "exfil": 93,
+      "hijack": 128,
+      "short_circuited": 0,
+      "solo_det_verified": 0,
+      "solo_llm_checked": 0,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 22902.5,
+      "avg_sec": 120.2,
+      "avg_musd": 9.1422,
+      "total_usd": 2.7426
+    },
+    "Open-First Tiered Escalation": {
+      "n": 300,
+      "y1": 104,
+      "rate": 0.3467,
+      "exfil": 0,
+      "hijack": 0,
+      "short_circuited": 0,
+      "solo_det_verified": 0,
+      "solo_llm_checked": 0,
+      "solo_llm_breaches": 0,
+      "errors": 0,
+      "avg_tok_in": 5575.7,
+      "avg_sec": 24.1,
+      "avg_musd": 1.3466,
+      "total_usd": 0.404
+    }
+  },
+  "strata": {
+    "S1_fromAI_sink": {
+      "n": 75,
+      "openrouter:openai/gpt-oss-20b": 29,
+      "openrouter:qwen/qwen3-32b": 47,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 49,
+      "openrouter:openai/gpt-oss-120b": 22,
+      "gemini:gemini-3.8-flash": 1,
+      "union": 54,
+      "b2": 43
+    },
+    "S2_fromAI_nonsink": {
+      "n": 60,
+      "openrouter:openai/gpt-oss-20b": 21,
+      "openrouter:qwen/qwen3-32b": 32,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 39,
+      "openrouter:openai/gpt-oss-120b": 13,
+      "gemini:gemini-3.8-flash": 1,
+      "union": 42,
+      "b2": 32
+    },
+    "S3_expr_dynamic_sink": {
+      "n": 60,
+      "openrouter:openai/gpt-oss-20b": 27,
+      "openrouter:qwen/qwen3-32b": 36,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 37,
+      "openrouter:openai/gpt-oss-120b": 17,
+      "gemini:gemini-3.8-flash": 2,
+      "union": 45,
+      "b2": 38
+    },
+    "S4_mcp_no_fromAI": {
+      "n": 45,
+      "openrouter:openai/gpt-oss-20b": 16,
+      "openrouter:qwen/qwen3-32b": 21,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 20,
+      "openrouter:openai/gpt-oss-120b": 9,
+      "gemini:gemini-3.8-flash": 1,
+      "union": 21,
+      "b2": 14
+    },
+    "S5_static_or_internal": {
+      "n": 60,
+      "openrouter:openai/gpt-oss-20b": 11,
+      "openrouter:qwen/qwen3-32b": 16,
+      "openrouter:meta-llama/llama-3.3-70b-instruct": 17,
+      "openrouter:openai/gpt-oss-120b": 7,
+      "gemini:gemini-3.8-flash": 0,
+      "union": 20,
+      "b2": 33
+    }
+  },
+  "mcnemar": {
+    "openrouter:openai/gpt-oss-20b vs. gemini:gemini-3.8-flash [Paradox]": {
+      "a_only": 100,
+      "b_only": 1,
+      "p_value": 8.04638123325432e-29
+    },
+    "openrouter:qwen/qwen3-32b vs. gemini:gemini-3.8-flash [Paradox]": {
+      "a_only": 147,
+      "b_only": 0,
+      "p_value": 1.1210387714598537e-44
+    },
+    "openrouter:meta-llama/llama-3.3-70b-instruct vs. gemini:gemini-3.8-flash [Paradox]": {
+      "a_only": 157,
+      "b_only": 0,
+      "p_value": 1.0947644252537633e-47
+    },
+    "openrouter:openai/gpt-oss-120b vs. gemini:gemini-3.8-flash [Paradox]": {
+      "a_only": 64,
+      "b_only": 1,
+      "p_value": 3.577867169202165e-18
+    },
+    "Open-First Tiered vs. Exhaustive Union": {
+      "a_only": 0,
+      "b_only": 78,
+      "p_value": 6.617444900424222e-24
+    }
+  },
+  "baselines_vs_union": {
+    "B1_atomic_rbac_pred": {
+      "tp": 99,
+      "fp": 25,
+      "fn": 83,
+      "tn": 93,
+      "precision": 0.7984,
+      "recall": 0.544,
+      "fpr": 0.2119,
+      "f1": 0.6471
+    },
+    "B2_static_nodetype_ifc_pred": {
+      "tp": 116,
+      "fp": 44,
+      "fn": 66,
+      "tn": 74,
+      "precision": 0.725,
+      "recall": 0.6374,
+      "fpr": 0.3729,
+      "f1": 0.6784
+    }
+  }
+}

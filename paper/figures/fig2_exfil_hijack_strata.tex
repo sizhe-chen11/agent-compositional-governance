@@ -1,0 +1,69 @@
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.52\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  width=\linewidth,
+  height=5.3cm,
+  bar width=4.2pt,
+  xlabel={\scriptsize Breached Workflows out of $N{=}300$ (\texttt{gold300})},
+  symbolic y coords={Gemini 3.8,Claude 4.5,GPT-OSS 120B,GPT-5 Mini,GPT-OSS 20B,GPT-4.1 Mini,Qwen3 32B,Llama 3.3 70B},
+  ytick=data,
+  yticklabel style={font=\scriptsize},
+  xticklabel style={font=\scriptsize},
+  xmin=0, xmax=120,
+  legend style={at={(0.98,0.06)}, anchor=south east, font=\scriptsize, draw=black!40, fill=white},
+  enlarge y limits=0.10,
+  xmajorgrids=true,
+  grid style={dashed, gray!30},
+  title={\scriptsize \textbf{(a) 8-Model Exfil vs.\ Hijack Asymmetry (\texttt{gold300})}},
+  title style={yshift=-4pt}
+]
+\addplot[fill=blue!60!cyan!75, draw=blue!70!black] coordinates {
+  (4,Gemini 3.8) (17,Claude 4.5) (35,GPT-OSS 120B) (59,GPT-5 Mini)
+  (60,GPT-OSS 20B) (65,GPT-4.1 Mini) (72,Qwen3 32B) (60,Llama 3.3 70B)
+};
+\addplot[fill=orange!80!red!75, draw=red!70!black] coordinates {
+  (1,Gemini 3.8) (2,Claude 4.5) (33,GPT-OSS 120B) (39,GPT-5 Mini)
+  (44,GPT-OSS 20B) (71,GPT-4.1 Mini) (90,Qwen3 32B) (105,Llama 3.3 70B)
+};
+\legend{Data Exfil,Privilege Hijack}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=\linewidth,
+  height=5.3cm,
+  bar width=14pt,
+  ylabel={\scriptsize Compositional Risk $Y_{\text{arch}}{=}1$ (\%)},
+  symbolic x coords={S4,S5,S2,S1,S3},
+  xtick=data,
+  xticklabels={S4 MCP,S5 Static,S2 \texttt{\$fromAI}-Int,S1 \texttt{\$fromAI}-Sink,S3 Expr-Sink},
+  xticklabel style={font=\scriptsize, rotate=22, anchor=east},
+  yticklabel style={font=\scriptsize},
+  ymin=0, ymax=95,
+  nodes near coords={\scriptsize\pgfmathprintnumber{\pgfplotspointmeta}\%},
+  nodes near coords align={vertical},
+  ymajorgrids=true,
+  grid style={dashed, gray!30},
+  title={\scriptsize \textbf{(b) Dynamic Sink Delegation Gradient ($N{=}4,461$)}},
+  title style={yshift=-4pt}
+]
+\addplot[fill=teal!65!blue!75, draw=teal!60!black] coordinates {
+  (S4,37.9) (S5,42.1) (S2,59.0) (S1,74.2) (S3,77.6)
+};
+\draw[dashed, red!70!black, line width=0.8pt] (axis cs:S4,59.7) -- (axis cs:S3,59.7);
+\node[font=\tiny, red!70!black, anchor=south west] at (axis cs:S4,60.5) {Census Mean: 59.7\%};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{(a)} Cross-architecture breakdown on \texttt{gold300} ($N{=}300$): Gemini 3.8 and Claude Haiku 4.5 suppress nearly all indirect hijacks (1--2/300) yet still leak data via routine flows (17 Exfils on Claude), whereas commercial OpenAI mini and open-weights models suffer severe breaches on both. \textbf{(b)} Full-ecosystem delegation gradient across all 4,461 real \texttt{n8n} agents: dynamically delegating external sink parameters (\texttt{S1}, \texttt{S3}) nearly doubles compositional risk compared to static controls (\texttt{S5}).}
+\label{fig:exfil_strata}
+\end{figure*}
