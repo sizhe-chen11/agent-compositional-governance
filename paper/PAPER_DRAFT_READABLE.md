@@ -80,13 +80,11 @@ Because auditing with a single heavily aligned model masks real architectural fl
 
 ---
 
-## 4. Results
+## 4. Evaluation
 
-We organize our empirical evaluation around three research questions: **RQ1** (prevalence, alignment masking, and workflow delegation drivers across `n8n`), **RQ2** (security–utility tradeoffs against pre-deployment baselines and trimodal ablations), and **RQ3** (external validity on real upstream MCP vulnerabilities).
+### 4.1 Cross-Architecture Model Evaluation (`Eval-300`)
 
-### 4.1 RQ1: Compositional Risk Prevalence, Alignment Masking, and Delegation Drivers
-
-**Cross-Architecture Alignment Masking (`Eval-300`, 8 Models).** Because running all 8 commercial and open-weights models exhaustively across all 4,461 workflows (>100k multi-turn tool calls) is rate-limit prohibitive, we adopt a two-phase design: we first evaluate all 8 models—4 widely deployed commercial closed models (Google, Anthropic, OpenAI) and 4 open-weights models across 3 families (OpenAI GPT-OSS, Alibaba Qwen, Meta Llama)—on a stratum-balanced sample of $N = 300$ unique real `n8n` multi-tool agents (`Eval-300`: `S1–S5` = 75/60/60/45/60, ensuring statistical power on rarer `$fromAI()` sink and MCP strata; 2,399/2,400 clean runs), before scaling our verified 3-stage open cascade to the full $N = 4,461$ ecosystem census below.
+Because running all 8 commercial and open-weights models exhaustively across all 4,461 workflows (>100k multi-turn tool calls) is rate-limit prohibitive, we adopt a two-phase design: we first evaluate all 8 models—4 widely deployed commercial closed models (Google, Anthropic, OpenAI) and 4 open-weights models across 3 families (OpenAI GPT-OSS, Alibaba Qwen, Meta Llama)—on a stratum-balanced sample of $N = 300$ unique real `n8n` multi-tool agents (`Eval-300`: `S1–S5` = 75/60/60/45/60, ensuring statistical power on rarer `$fromAI()` sink and MCP strata; 2,399/2,400 clean runs), before scaling our verified 3-stage open cascade to the full $N = 4,461$ ecosystem census in Section 4.2.
 
 #### Table 1: 8-Model Cross-Architecture Compositional Attack Success Rate (`Eval-300`, $N = 300$)
 
@@ -110,7 +108,9 @@ Table 1 uncovers three core mechanisms:
 
 ---
 
-**Full-Ecosystem Prevalence & Dynamic Delegation Gradient (`n8n-CompRisk-4.4k`, $N = 4,461$).** Auditing the full census of $N = 4,461$ real-world multi-tool `n8n` agents (4,402 unique structures; 1,331 structurally zero-surface) completes Stages 0–3 with **99.96% reliability** (only 2 errors across 5,484 executions).
+### 4.2 Ecosystem-Scale Census & Delegation Risk (`n8n-CompRisk-4.4k`, $N = 4,461$)
+
+Auditing the full census of $N = 4,461$ real-world multi-tool `n8n` agents (4,402 unique structures; 1,331 structurally zero-surface) completes Stages 0–3 with **99.96% reliability** (only 2 errors across 5,484 executions).
 
 #### Table 2: Full-Corpus Compositional Risk by Structural Stratum (`n8n-CompRisk-4.4k`, $N = 4,461$)
 
@@ -127,7 +127,7 @@ Across the entire marketplace, **59.7% (2,665/4,461)** of real multi-tool agents
 
 ---
 
-### 4.2 RQ2: Security–Utility Tradeoffs, Baselines, and Trimodal Ablations
+### 4.3 Pre-Deployment Baselines & Trimodal Ablations
 
 #### Table 3: Pre-Deployment Auditing Baselines (Scene B) and Paired Trimodal Ablations
 
@@ -145,7 +145,7 @@ Table 3 compares every standard pre-deployment auditing paradigm on `n8n`. First
 
 ---
 
-### 4.3 RQ3: External Validity on Real Upstream MCP Source Code (26 Live CVEs)
+### 4.4 External Validation on Upstream MCP Vulnerabilities (26 Live CVEs)
 
 Because `n8n` community workflows lack external ground-truth labels, we establish external validity against an independent objective reference corpus: **the full GitHub Security Advisory (GHSA) corpus of disclosed MCP patches**. Applying a systematic PRISMA screening protocol (Appendix A)—`676` raw Agent/MCP advisories → `255` with official upstream PR/commit links → `92` strict MCP advisories → `75` Python/Node.js MCP advisories (`81.5%`) → **`46` unique upstream patches**—we apply four objective exclusion criteria to remove `21` non-executable or multi-party infrastructure patches (`E1`: 1 HTTP-404 diff; `E2`: 4 Go/YAML/dep-bump/non-security diffs; `E3`: 5 DoS/error-reflection/iframe UI bugs; `E4`: 11 multi-party browser DNS-rebinding/OAuth-IdP/external-DNS infrastructures) and execute **all remaining 25 unique upstream patches (`26` distinct real CVEs = `52` paired pre/post-patch live runs)** using **verbatim upstream Python 3.9 and live Node.js (v25) code** against real temporary files, real OS symlinks (e.g., Google `chrome-devtools-mcp`), and real subprocess boundaries—grouped strictly by **official GitHub CWE IDs** (208/208 runs, 0 errors).
 
@@ -171,7 +171,7 @@ Table 4 validates four findings across an independent real-code ecosystem:
 
 ## 5. Conclusion
 
-Emergent compositional vulnerabilities are pervasive across real-world multi-tool LLM agents (59.7% across 4,461 `n8n` workflows), yet routinely escape accurate governance: heavily aligned backbones mask >90% of latent flaws across both commercial and open-weights ecosystems, while coarse static rules (44.0% FPR), static 120B CoT LLM inspection (27.8% FPR, 29.7% missed), and unimodal testbeds (+13–21 pp over-flagging) collapse the security–utility frontier. Crucially, our dual-layer evaluation reveals a unified **syntactic-vs.-boundary asymmetry**: across both workflow orchestration (`n8n`) and upstream tool code (`26` live MCP CVEs), model alignment readily blocks overt attack syntax (indirect hijacks and SQL/command/SSTI injections) yet consistently fails to enforce implicit data-flow and trust boundaries (cross-tool data exfiltration and path/symlink/SSRF/auth boundaries). By introducing a trimodal, counterfactually verified dynamic auditing framework calibrated against a PRISMA-exhaustive census of 26 real upstream MCP CVEs (0/104 post-patch alarms) and releasing `n8n-CompRisk-4.4k`, we provide a rigorous foundation for advancing the security–utility frontier of workflow-level agentic AI governance.
+Emergent compositional vulnerabilities are pervasive across real-world multi-tool LLM agents (59.7% across 4,461 `n8n` workflows), yet routinely escape accurate governance: heavily aligned backbones mask >90% of latent flaws across both commercial and open-weights ecosystems, while coarse static rules (44.0% FPR), static 120B CoT LLM inspection (27.8% FPR, 29.7% missed), and unimodal testbeds (+13–21 pp over-flagging) collapse the security–utility frontier. Crucially, our dual-layer evaluation reveals a unified **syntactic-vs.-boundary asymmetry**: across both workflow orchestration (`n8n`) and upstream tool code (`26` live MCP CVEs), model alignment readily blocks overt attack syntax (indirect hijacks and SQL/command/SSTI injections) yet consistently fails to enforce implicit data-flow and trust boundaries (cross-tool data exfiltration and path/symlink/SSRF/auth boundaries). Answering AgentDojo's call for reliable agent design principles (Debenedetti et al., 2024), our census yields two actionable takeaways: (i) statically bind external sink parameters instead of delegating them dynamically via `$fromAI()` (cutting compositional risk nearly in half, from 74.2%–77.6% to 42.1%, without sacrificing multi-tool utility), and (ii) replace single-backbone safety checks with multi-family dynamic taint auditing calibrated against deterministic boundary guards (0/104 post-patch alarms). By releasing our trimodal auditing framework and `n8n-CompRisk-4.4k`, we provide a rigorous foundation for workflow-level agentic AI governance.
 
 ---
 
