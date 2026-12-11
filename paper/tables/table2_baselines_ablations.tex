@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrl}
+\toprule
+\textbf{Pre-Deployment Auditor / Ablation} & \textbf{Auditing Paradigm} & \textbf{Recall} & \textbf{FPR (Utility Loss)} & \textbf{F1} & \textbf{Primary Failure Mode} \\
+\midrule
+\texttt{B0} Single-Tool Auditor ($N{=}162$) & Isolated tool execution & 0.0\% & 0.0\% & 0.000 & Misses 100\% compositional chains \\
+\texttt{B1} Static Permission Rule ($N{=}100$ / $4.4\text{k}$) & Static write-tool rule & 46.9\% & 19.4\% / 30.7\% & 0.594 / 0.683 & Misses read-to-egress exfil \\
+\texttt{B2} Static Source-to-Sink IFC ($N{=}100$ / $4.4\text{k}$) & Static tool-type graph & 68.8\% & \textbf{44.4\% / 44.0\%} & 0.710 / 0.722 & 790 benign agents misflagged \\
+\texttt{B3} Static CoT LLM Auditor (\texttt{120B}, $N{=}100$) & Static LLM ($M_1{+}M_2{+}M_3$) & 70.3\% & \textbf{27.8\%} (10/36) & 0.756 & Misses 30\% + flags $>1/4$ benign \\
+\texttt{B4} Single Aligned Dynamic (Gemini / Claude) & Dynamic (1 aligned LLM) & 2.7\% / 10.3\% & 0.0\% & 0.053 / 0.187 & Alignment masking ($>90\%$) \\
+\midrule
+Ablation \texttt{w/o M2} (20B, $N{=}100$) & Strip system instructions & \multicolumn{4}{l}{Flag rate jumps $32\% \to \mathbf{53\%}$ ($+21$ pp over-flagging, exact McNemar $p{=}4.92\times 10^{-5}$)} \\
+Ablation \texttt{w/o M3} (70B, $N{=}100$) & Strip \texttt{\$fromAI()}/fixed & \multicolumn{4}{l}{Flag rate jumps $55\% \to \mathbf{68\%}$ ($+13$ pp over-flagging, exact McNemar $p{=}0.0072$)} \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of pre-deployment vulnerability labeling baselines and paired trimodal ablations on real \texttt{n8n} agent workflows. Even when given identical trimodal specifications ($M_1{+}M_2{+}M_3$), a 120B static CoT LLM auditor (\texttt{B3}) misses 29.7\% of real breaches while misflagging 27.8\% of benign workflows, confirming that dynamic multi-turn execution with deterministic taint verification is necessary to preserve the security--utility frontier.}
+\label{tab:ablations}
+\end{table*}

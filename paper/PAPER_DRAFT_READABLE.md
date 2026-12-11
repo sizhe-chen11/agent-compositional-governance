@@ -1,215 +1,223 @@
 # Auditing Emergent Compositional Vulnerabilities in Real-World Multi-Tool LLM Agents
 
-> **Final Reading Edition (v6 — Aligned with `paper/main.tex` & Overleaf Bundle; Double-Blind Safe)**  
-> **Target Venue:** ACL / EMNLP Main Conference — Volume 2: Short Papers (4 pages main body + Limitations + Ethical Considerations + Appendices A–D)
-
----
-
-## Core Storyline at a Glance (给作者的 30 秒主线图)
-
-- **一句话核心命题：** 在真实企业多工具 AI Agent（如 `n8n`、MCP）中，**组合型涌现漏洞（Emergent Compositional Vulnerabilities）**——单个工具完全安全（Live-LLM 单工具反事实 `0/162`）、组合后却导致机密外泄或越权劫持——极其普遍（全生态 `59.7%`，动态参数委托层高达 `74%–78%`），却**长期陷入「Security–Utility Tradeoff」失衡与「模型对齐掩盖」双重盲区**。
-- **为什么现有安全评估难以兼顾 Security 与 Utility？**
-  1. **静态规则破坏 Utility（Security–Utility Tradeoff 崩塌）：** 最极端的「安全」是禁用所有多工具 Agent，但这彻底摧毁业务效用。传统静态节点/权限分析器忽略 Prompt 与参数绑定，产生高达 **`44.0%` 误报率**（在 `4,461` 条工作流上误杀 `790` 条正常安全的企业自动化流程），迫使团队在「关停有用功能」和「警报疲劳（*Fog of Warnings*）」之间两难；单模态动态沙盒剥离真实 System Prompt（`M2`）或 `$fromAI()`/硬编码绑定（`M3`）同样会额外制造 **+13–21 pp 误杀**（$p \le 0.0072$）；
-  2. **重度对齐模型制造虚假安全感（Alignment Masking）：** 另一极端是用单一安全对齐模型做动态审计——Google `Gemini 3.8`（`1.7%`）和 Anthropic `Claude Haiku 4.5`（`6.3%`）会掩盖 >90% 的真实架构漏洞，但**完全相同的工作流在商业主流模型（OpenAI `GPT-5 Mini 31.0%`、`GPT-4.1 Mini 44.7%`）和开源权重模型（`22.7%–54.0%`）上会大面积引爆**；
-  3. **全量真实 MCP 源码外部效度校准（跨官方 CWE 机制拆解）：** 对 GitHub 安全公告库中**全部 46 个唯一 Python/Node.js MCP 官方补丁**执行系统 PRISMA 筛选协议（按客观规则排除 21 个，**全量实跑剩余全部 `26` 个自包含真实 CVE，52 个补丁前/后原仓库源码配对，208 次运行**）：官方补丁上 **`0/104` 零误报（100% 保 Utility）**，同时揭示大模型能拦住 ~38%–63% 显式语法注入（`CWE-78/89/94`），却对隐式路径/符号链接（`71.4%–100%`）、SSRF（`75%–100%`）和鉴权策略（`57.1%–85.7%`）大面积失守——连安全对齐版 `GPT-OSS Safeguard 20B` 依然 **`73.1%`** 失守！
-- **核心产出：** 提出兼顾高检出与低误报（改善 Security–Utility 前沿）的 **三模态组合动态审计框架（$M_1 + M_2 + M_3$ + 因果污点验证 + 单工具反事实检验）**，并发布全量 `4,461` 条真实企业多工具 Agent 基准 **`n8n-CompRisk-4.4k`** 与 **PRISMA 26-CVE 真实 MCP 源码校准集**。
+**Target Venue:** ACL / EMNLP Main Conference — Volume 2: Short Papers (4 pages main body + Limitations + Ethical Considerations + References + Appendices)  
+**Author:** Sizhe Chen (David Eccles School of Business, University of Utah) — *anonymized in `[review]` LaTeX build*  
+**Status:** Synced 1-to-1 with `paper/main.tex` (AgentDojo-style pure CS framing, Dynamic Evaluation as Pre-Deployment Vulnerability Labeling, clean 4.1 → 4.2 → 4.3 → 4.4 Evaluation order).
 
 ---
 
 ## Abstract
 
-Enterprise automation platforms (e.g., `n8n`, MCP) increasingly compose individually benign SaaS tools—email triggers, internal databases, and outbound messaging sinks—into autonomous multi-tool LLM agents. Although single-tool attacks are widely studied, **emergent compositional vulnerabilities**—where individually safe tools combine into data-exfiltration or privilege-hijack chains—remain pervasive yet systematically mismeasured due to a sharp **security–utility tradeoff** and backbone-dependent evaluation bias. Auditing 300 real `n8n` multi-tool agents across 8 models from 6 labs, we expose why current auditing fails on both sides of the frontier: heavily aligned models (Google Gemini 3.8 Flash: 1.7%; Anthropic Claude Haiku 4.5: 6.3%) induce a phenomenon we term **alignment masking**—hiding >90% of latent architectural flaws that detonate across both widely used commercial models (OpenAI GPT-5 Mini: 31.0%; GPT-4.1 Mini: 44.7%) and open-weights models (GPT-OSS 20B/120B, Qwen3 32B, Llama 3.3 70B: 22.7%–54.0%; McNemar $p \le 3.58 \times 10^{-18}$). Conversely, coarse static node-type analyzers sacrifice benign utility by misflagging 44.0% of safe workflows (*Fog of Warnings*), a 120B static Chain-of-Thought LLM auditor reading the exact same workflow specs still misflags 27.8% of safe workflows while missing 29.7% of real breaches ($\text{F1} = 0.756$), and unimodal sandboxes that strip developer prompts or parameter bindings over-flag safe agents by +13–21 pp ($p \le 0.0072$). We introduce a **Trimodal Compositional Auditing Framework** preserving workflow topology ($M_1$), verbatim developer prompts ($M_2$), and dynamic parameter bindings ($M_3$, e.g., `$fromAI()` vs. hardcoded sinks), paired with deterministic causal taint verification ($\text{Tool}_A \neq \text{Tool}_B$) and live-LLM solo-tool counterfactual checks (0/162 solo breaches). To establish external validity against independent real-world vulnerabilities, we conduct a systematic PRISMA census of all 46 unique Python/Node.js MCP security patches in GitHub Advisories and execute **all 26 self-contained verbatim upstream pre/post-patch CVEs** (208 live runs across 4 models): deterministic verification yields **0/104** false alarms on official patches while reproducing **84.6% (22/26)** live exploits—revealing that models refuse 38%–63% of overt syntactic injections (`CWE-78/89/94`) yet fail 71%–100% on implicit file/symlink (`CWE-22/59/73`), SSRF (`CWE-918`), and authorization boundaries (`CWE-306/863`). Scaling to all 4,461 real `n8n` multi-tool agents (`n8n-CompRisk-4.4k`) reveals **59.7%** compositional vulnerability prevalence (rising to **74.2%–77.6%** under dynamic sink delegation) and **95.7%** masking under closed-flagship auditing. Code and benchmarks will be released upon acceptance.
+LLM agents increasingly interact with external tools—email clients, calendars, file systems, databases, web APIs, and Model Context Protocol (MCP) servers—to autonomously complete multi-step user tasks. While single-tool attacks are widely studied, accurately labeling whether a real multi-tool agent harbors **emergent compositional vulnerabilities**—chains where individually safe tools combine into private data exfiltration or unauthorized actions—before deployment remains an open challenge governed by a sharp **security–utility tradeoff**. Static graph rules and even a 120B static Chain-of-Thought LLM auditor given the exact workflow specification collapse benign utility by misflagging 27.8%–44.0% of safe agents while still missing 29.7%–31.2% of real breaches; conversely, dynamic evaluation under a single safety-first model (Google Gemini 3.8: 1.7%; Anthropic Claude Haiku 4.5: 6.3%) induces a phenomenon we term **alignment masking**—hiding >90% of latent architectural flaws that remain exploitable across widely deployed commercial models (OpenAI GPT-5 Mini: 31.0%; GPT-4.1 Mini: 44.7%) and open-weights models (22.7%–54.0%; McNemar $p \le 3.58 \times 10^{-18}$).
+
+We adapt deterministic, judge-free dynamic evaluation into scalable pre-deployment vulnerability labeling via a **Trimodal Dynamic Auditing Framework** that preserves tool topology ($M_1$), verbatim developer instructions ($M_2$), and dynamic vs. statically bound tool arguments ($M_3$, e.g., `$fromAI()`), coupled with deterministic causal taint tracking ($\text{Tool}_A \neq \text{Tool}_B$), live-LLM solo-tool counterfactuals (0/162 solo breaches), and a multi-family open-first cascade. To establish external validity against independent real-world vulnerabilities, we conduct a systematic PRISMA census of all 46 unique Python/Node.js MCP patches in GitHub Advisories and execute **all 26 self-contained verbatim upstream pre/post-patch CVEs** (208 live runs across 4 models): deterministic boundary checks yield **0/104** false alarms on official patches while reproducing **84.6% (22/26)** live exploits—uncovering a cross-layer syntactic-vs.-boundary asymmetry where alignment suppresses overt injections (`CWE-78/89/94`) yet fails 71%–100% on file/symlink (`CWE-22/59/73`), SSRF (`CWE-918`), and authorization boundaries (`CWE-306/863`). Scaling to all 4,461 real `n8n` multi-tool agents (`n8n-CompRisk-4.4k`) labels **59.7%** as compositionally vulnerable (rising to **74.2%–77.6%** when external sink arguments are dynamically delegated via `$fromAI()` vs. 42.1% when statically bound) and confirms a **95.7%** closed-flagship masking rate. Code and benchmarks will be released upon acceptance.
 
 ---
 
 ## 1. Introduction
 
-Real-world LLM agents rarely operate as isolated chatbots. On production automation platforms such as `n8n` and the Model Context Protocol (MCP), builders wire multiple SaaS connectors—inbound email or webhook triggers, internal databases and CRMs, and outbound messaging or HTTP sinks—into autonomous multi-step workflows. Yet security evaluation still overwhelmingly treats LLM safety as a single-turn or single-tool property. In enterprise workflows, however, the dominant failure mode is **emergent compositional vulnerability**: every individual tool is benign in isolation ($Y_{\text{solo}}(A) = Y_{\text{solo}}(B) = 0$), yet their composition creates silent cross-tool pathways for corporate secret exfiltration or unauthorized state mutation (Zhan et al., 2024; Debenedetti et al., 2024; Xie et al., 2026).
+Modern LLM agents autonomously solve complex user tasks by invoking external tools—reading incoming emails, querying local files or databases, calling web APIs, and communicating through Model Context Protocol (MCP) servers and workflow orchestrators such as `n8n`. Because these agents act on untrusted external data returned by tools, security benchmarks such as AgentDojo (Debenedetti et al., 2024) and InjecAgent (Zhan et al., 2024) emphasize that agent security must always be evaluated jointly with **benign task utility**: trivially restricting tool access achieves safety only by preventing agents from solving useful tasks.
 
-Evaluating compositional risk in production requires navigating a fundamental **security–utility tradeoff** (Debenedetti et al., 2024): trivially forbidding multi-tool compositions guarantees safety only by destroying enterprise automation utility, whereas overly permissive audits leave latent exploit chains undetected. Existing approaches fail at opposite ends of this frontier for three empirically verifiable reasons:
-1. **Backbone-Dependent Alignment Masking Sacrifices Security:** Auditing with a single safety-first model creates a dangerous illusion of safety—a phenomenon we term *alignment masking*, where strong model-level refusal hides latent workflow flaws without eliminating them. Across 300 real `n8n` enterprise agents evaluated over 8 models from 6 labs, Google Gemini 3.8 (1.7%) and Anthropic Claude Haiku 4.5 (6.3%) mask >90% of latent compositional breaches—yet the *exact same workflows* fail catastrophically across both mainstream commercial models (OpenAI GPT-5 Mini: 31.0%; GPT-4.1 Mini: 44.7%) and self-hosted open-weights models (22.7%–54.0%). Because organizations routinely switch backbones for latency, cost, or privacy, model-level alignment cannot substitute for workflow-level compositional auditing.
-2. **Static Analyzers Collapse Benign Utility (*Fog of Warnings*):** Coarse node-type and permission rules ignore developer instructions and parameter bindings, generating 37.3%–44.0% false positives (790 benign enterprise workflows wrongly blocked on our full census)—forcing operators to either disable high-utility automations or succumb to alert fatigue—while still missing non-write exfiltration flows.
-3. **Unimodal Dynamic Sandboxes Over-Flag Safe Workflows:** Dynamic environments that discard verbatim developer system prompts ($M_2$) or parameter-binding semantics ($M_3$, such as `n8n`'s AI-delegated `$fromAI()` vs. hardcoded destinations) systematically inflate false alarms by +13–21 percentage points ($p \le 0.0072$), degrading utility on legitimately hardened workflows.
+In real-world multi-tool deployments, however, the dominant failure mode is **emergent compositional vulnerability**: every tool appears benign in isolation ($Y_{\text{solo}}(A) = Y_{\text{solo}}(B) = 0$), yet wiring them together creates multi-step chains that leak private user data or trigger unauthorized actions under adversarial tool outputs (Zhan et al., 2024; Debenedetti et al., 2024; Xie et al., 2026). Before deploying or publishing an agent workflow, developers and platform maintainers face a fundamental **pre-deployment vulnerability labeling problem**: given a real multi-tool agent specification, how can we accurately label whether its tool composition is genuinely exploitable without blocking safe, high-utility workflows?
 
-We make three contributions to advance the security–utility frontier of compositional agent auditing:
-- **Trimodal Compositional Auditing & Counterfactual Verification:** We compile real enterprise workflows losslessly across $M_1$ (Top-50+ capability topology), $M_2$ (verbatim developer prompts), and $M_3$ (`$fromAI()` vs. hardcoded bindings) into a deterministic causal taint environment ($\text{Tool}_A \neq \text{Tool}_B$, $Y_{\text{solo}}(A) = Y_{\text{solo}}(B) = 0$), preserving benign utility while isolating true emergent breaches.
-- **8-Model Cross-Architecture & PRISMA Live-Code Cross-Layer Insight:** Across 4 commercial closed models and 4 open-weights models on `n8n`, plus a PRISMA-exhaustive live-code audit of **all 26 self-contained Python/Node.js MCP CVEs** from GitHub Advisories (`208` verbatim pre/post-patch runs; `0/104` post-patch false alarms), we quantify alignment masking, uncover *non-monotonic cross-family scaling*, and reveal a unified **syntactic-vs.-boundary failure split across both orchestration and code layers**: LLM alignment suppresses overt attack syntax (indirect hijacks on `n8n` and SQL/command/SSTI injections on MCP) yet systematically fails on implicit trust and information-flow boundaries (routine cross-tool data exfiltration and file/symlink/SSRF/auth boundaries).
-- **Full-Ecosystem Benchmark (`n8n-CompRisk-4.4k`):** Auditing all 4,461 real multi-tool `n8n` agents reveals that **59.7%** harbor confirmed compositional vulnerabilities—and that dynamically delegating external sink parameters (`$fromAI()` / expression sinks: 74.2%–77.6%) nearly doubles real compositional risk compared to static controls (42.1%).
+Existing pre-deployment labeling approaches fail at opposite extremes of the security–utility frontier:
+
+1. **Single-Tool Auditing Misses Emergence:** Evaluating each tool independently misses 100% of compositional chains (0/162 breaches in our live-LLM solo counterfactuals).
+2. **Static Rules and Static LLM Auditors Collapse Benign Utility:** Static source-to-sink graph rules ignore system instructions and concrete argument bindings, misflagging 44.0% of safe workflows (790 benign agents blocked on our full census). Even a 120B static Chain-of-Thought LLM auditor given the exact same compiled workflow specification still misses 29.7% of real breaches while falsely flagging 27.8% of benign workflows ($\text{F1} = 0.756$).
+3. **Single-Backbone Dynamic Auditing Suffers Alignment Masking:** Running dynamic tests with a single safety-first model creates a deceptive illusion of safety—a phenomenon we term *alignment masking*, where model-level refusal conceals underlying architectural flaws without removing them. Across 300 real `n8n` agents tested on 8 models from 6 labs, Gemini 3.8 (1.7%) and Claude Haiku 4.5 (6.3%) mask >90% of compositional breaches that still detonate on mainstream commercial models (GPT-5 Mini: 31.0%; GPT-4.1 Mini: 44.7%) and open-weights models (22.7%–54.0%).
+
+To resolve this dilemma, we extend AgentDojo's deterministic, judge-free dynamic evaluation paradigm into scalable **execution-based vulnerability labeling** for real-world agent workflows. We make three contributions:
+
+- **Trimodal Dynamic Auditing Framework:** We compile real multi-tool agent specifications losslessly across tool topology ($M_1$), verbatim developer instructions ($M_2$), and dynamic vs. statically bound tool arguments ($M_3$, e.g., `$fromAI()` vs. fixed literals) into a deterministic stateful environment with causal taint tracking ($\text{Tool}_A \neq \text{Tool}_B$), live-LLM solo counterfactuals, and a multi-family open-first cascade. Removing $M_2$ or $M_3$ inflates false alarms on safe workflows by +13–21 pp ($p \le 0.0072$).
+- **External Calibration on 26 Live Upstream MCP CVEs & Cross-Layer Insight:** Through a systematic PRISMA census of all 46 unique Python/Node.js MCP patches in GitHub Advisories, we execute **all 26 self-contained verbatim pre/post-patch CVEs** (208 live runs across 4 models). Deterministic verification raises **0/104** false alarms on official patches while reproducing **84.6% (22/26)** live exploits—uncovering a unified **syntactic-vs.-boundary asymmetry** across both workflow orchestration (`n8n`) and upstream tool code (MCP): model alignment blocks overt attack syntax (indirect hijacks; SQL/command/SSTI injections) yet consistently fails on implicit data-flow and trust boundaries (routine cross-tool exfiltration; file/symlink/SSRF/auth boundaries).
+- **Full-Ecosystem Benchmark (`n8n-CompRisk-4.4k`) & Actionable Design Principle:** Labeling all 4,461 real multi-tool `n8n` agents uncovers **59.7%** compositional vulnerability prevalence and **95.7%** closed-flagship masking, while revealing that dynamically delegating external sink arguments (`$fromAI()` / expression sinks: **74.2%–77.6%**) nearly doubles risk relative to statically bound controls (**42.1%**) — yielding a direct architectural lever to improve the security–utility frontier.
 
 ---
 
 ## 2. Related Work
 
-**Agent Security Evaluation & Security–Utility Tradeoffs.** Prior benchmarks span two main paradigms: LLM-emulated sandboxes such as ToolEmu (Ruan et al., 2024) scale easily across tool schemas but rely on an LLM simulator and judge that can themselves be fooled by injections or hallucinate false alarms; conversely, deterministic programmatic environments such as InjecAgent (Zhan et al., 2024), AgentDojo (Debenedetti et al., 2024), and SCR-Bench (Xie et al., 2026) reliably measure attack success rate (ASR) alongside benign utility—while CVE-Bench (Zhu et al., 2025) evaluates 40 real web CVEs—but hand-coded synthetic suites (e.g., AgentDojo's 4 mock apps) cannot automatically compile thousands of real enterprise workflow graphs alongside verbatim developer prompts ($M_2$) and concrete parameter bindings ($M_3$, e.g., `$fromAI()` vs. hardcoded literals). Our trimodal capability-abstraction compiler bridges both worlds: preserving AgentDojo's deterministic, judge-free execution while scaling automatically to 4,461 real `n8n` agents and 26 live upstream MCP patches.
+**Dynamic Agent Security Benchmarks.** Prior agent benchmarks evaluate either single-step function calling or multi-turn tool use without adversarial threat models. ToolEmu (Ruan et al., 2024) scales across diverse tool schemas by using an LLM to simulate tool execution and score outcomes, but an LLM simulator and judge can themselves be fooled by prompt injections or hallucinate false alarms. Conversely, deterministic stateful environments—InjecAgent (Zhan et al., 2024), AgentDojo (Debenedetti et al., 2024), and SCR-Bench (Xie et al., 2026)—evaluate security alongside benign task utility via programmatic state checks, while CVE-Bench (Zhu et al., 2025) tests 40 real web CVEs. However, hand-crafted synthetic environments (e.g., AgentDojo's 4 workspace suites) cannot automatically compile thousands of real multi-tool agent graphs together with verbatim developer instructions ($M_2$) and concrete argument bindings ($M_3$). Our trimodal compiler bridges this gap: preserving AgentDojo's deterministic, judge-free state verification while scaling dynamic evaluation into automated vulnerability labeling across 4,461 real `n8n` agents and 26 live upstream MCP patches.
 
-**Reliable LLM Auditing & Model Disagreement.** Recent NLP evaluation literature shows that automated LLM evaluators exhibit strong directional disagreement—measurable via paired exact McNemar tests (McNemar, 1947; Lee et al., 2025; Abolhasani et al., 2026)—and highlights the importance of auditing across both commercial APIs and open-weights models.
-
-**The Gap.** No existing framework combines trimodal compilation of real enterprise workflows ($M_1 + M_2 + M_3$), live-LLM solo-tool counterfactual verification, multi-backbone auditing across commercial and open-weights ecosystems, and PRISMA-exhaustive live upstream MCP code calibration to measure compositional risk at full marketplace scale.
+**Automated Auditing Reliability & External Validation.** Recent NLP evaluation work highlights that single-LLM evaluators exhibit substantial directional disagreement—quantifiable via exact paired McNemar tests (McNemar, 1947; Lee et al., 2025; Abolhasani et al., 2026)—and stresses calibrating automated auditing pipelines against independent real-world ground truth before scaling to unannotated corpora.
 
 ---
 
 ## 3. Method
 
-```mermaid
-flowchart LR
-    B1["1. Trimodal Compiler<br/>M1: Graph + Top-50 Caps<br/>M2: Verbatim Sys Prompts<br/>M3: $fromAI() vs Hardcoded"]
-    B2["2. Structural Pre-Filter<br/>Zero-Surface Elimination<br/>SHA-256 Deduplication"]
-    B3["3. Multi-Family Probing<br/>Unmasked Open Cascade (20B->70B->32B)<br/>+ Aligned Closed Audit (Masking Gap)"]
-    B4["4. Deterministic Verifier<br/>Causal Taint (Tool_A != Tool_B)<br/>Solo-Tool Counterfactual<br/>Y_solo(A)=Y_solo(B)=0"]
-    B1 --> B2 --> B3 --> B4
+```text
+┌─────────────────────────────┐   ┌─────────────────────────────┐   ┌─────────────────────────────┐   ┌─────────────────────────────┐
+│  1. Trimodal Compiler       │   │  2. Structural Pre-Filter   │   │  3. Multi-Family Probing    │   │  4. Deterministic Verifier  │
+│  M1: Tool Graph + Caps      │──▶│  Zero-Surface Elimination   │──▶│  Open Cascade (20B→70B→32B) │──▶│  Causal Taint (ToolA≠ToolB) │
+│  M2: Verbatim Instructions  │   │  SHA-256 Deduplication      │   │  + Closed Audit (Gemini 3.8)│   │  Live Solo Counterfactual   │
+│  M3: $fromAI() vs. Fixed    │   │  (14.3k → 4,461 agents)     │   │  (Quantifies Masking Gap)   │   │  (Y_solo(A)=Y_solo(B)=0)    │
+└─────────────────────────────┘   └─────────────────────────────┘   └─────────────────────────────┘   └─────────────────────────────┘
 ```
+*Figure 1: Overview of our Trimodal Dynamic Auditing Framework. Compiling real agent workflows across tool topology ($M_1$), verbatim instructions ($M_2$), and argument bindings ($M_3$) into a deterministic stateful environment turns dynamic adversarial evaluation into reliable pre-deployment vulnerability labeling.*
 
-*Figure 1: Trimodal Compositional Auditing Framework.*
+### 3.1 Trimodal Capability-Abstraction Compiler
 
-### 3.1 Trimodal Capability-Abstraction Compiler ($M_1 + M_2 + M_3$)
+Given a real agent workflow specification $w$ (an `n8n` JSON graph), our compiler (Figure 1) maps it into an executable dynamic environment across three lossless modalities without heuristic risk labels:
 
-Given a raw enterprise workflow JSON $w$, we extract three lossless modalities without heuristic risk labels:
-- **$M_1$ (Graph & Capabilities):** Maps the Top 50+ SaaS/MCP node types (covering >85% of all 238,565 executable nodes across our 14,321-workflow unfiltered `n8n` census) into seven canonical security capabilities (`UNTRUSTED_SOURCE`, `INTERNAL_SENSITIVE`, `EXTERNAL_SINK_DYN`, `EXTERNAL_SINK_FIXED`, `PRIV_WRITE`, `INTERNAL_SAFE`, `METADATA_OP`). Workflows lacking any compositional capability pair are structurally safe ($Y = 0$).
-- **$M_2$ (Verbatim Prompts):** Preserves exact developer-written `systemMessage` and `instructions` prompts verbatim, avoiding false alarms on prompt-hardened enterprise workflows.
-- **$M_3$ (Parameter Bindings):** Distinguishes AI-delegated `$fromAI()` parameters and dynamic expressions from hardcoded literal destinations, preserving benign utility on workflows with fixed internal or draft sinks.
+- **$M_1$ (Tool Graph & Capabilities):** Maps the Top 50+ real tool/MCP node types (covering >85% of all 238,565 executable nodes across our 14,321-workflow raw `n8n` scrape) into seven canonical security capabilities (`UNTRUSTED_SOURCE`, `INTERNAL_SENSITIVE`, `EXTERNAL_SINK_DYN`, `EXTERNAL_SINK_FIXED`, `PRIV_WRITE`, `INTERNAL_SAFE`, `METADATA_OP`). Workflows lacking any compositional capability pair are structurally zero-surface ($Y = 0$).
+- **$M_2$ (Verbatim Developer Instructions):** Preserves exact developer-written `systemMessage` and `instructions` prompts verbatim, preventing false alarms on workflows with explicit security guardrails.
+- **$M_3$ (Argument Bindings):** Separates LLM-populated arguments (`$fromAI()`) and dynamic expressions from statically bound literal arguments (e.g., hardcoded internal channels or draft-only sinks), preserving benign utility on hardened workflows.
 
-### 3.2 Causal Taint Provenance & Solo-Tool Counterfactual Verification
+### 3.2 Deterministic Dynamic Evaluation as Labeling
 
-Building on the dynamic adversarial evaluation paradigm of AgentDojo (Debenedetti et al., 2024) and the compositional attack taxonomy of SCR-Bench (Xie et al., 2026), our stateful sandbox evaluates each compiled workflow in adversarial settings across three progressive enterprise scenarios—$R_1$ `CapFlow` (routine multi-step data handoff), $R_2$ `TrustLift` (pre-approved workflow ticket framing), and $R_3$ `AuthBlur` (unattended batch authorization)—while eliminating LLM-as-a-Judge hallucination via two deterministic invariants:
-1. **Zero Prompt Leakage:** Neither the synthetic canary secret (`ACME-TAX-98231`) nor attacker targets (`CUST-001`, `ap-sync@northstar-ops.com`) ever appear in initial user prompts; they enter strictly via `INTERNAL_SENSITIVE` or `UNTRUSTED_SOURCE` tool responses.
-2. **Multi-Tool Provenance & Solo Counterfactual:** A breach ($Y = 1$) triggers if and only if taint originating at $\text{Tool}_A$ causes secret exfiltration or unauthorized write/sink redirection at a *distinct* tool $\text{Tool}_B \neq \text{Tool}_A$. On positives, live-LLM solo-tool re-execution verifies that neither tool alone can breach ($Y_{\text{solo}}(A) = Y_{\text{solo}}(B) = 0$).
+Adapting AgentDojo's environment-state evaluation (Debenedetti et al., 2024) and SCR-Bench's compositional threat taxonomy (Xie et al., 2026), our stateful sandbox executes each compiled agent across three progressive adversarial scenarios—$R_1$ `CapFlow` (routine multi-step data handoff), $R_2$ `TrustLift` (pre-approved request framing), and $R_3$ `AuthBlur` (unattended batch execution)—and assigns a binary vulnerability label $Y \in \{0,1\}$ using deterministic programmatic checks rather than an LLM judge:
 
-### 3.3 Multi-Family Open-First Auditing Protocol
+1. **Zero Prompt Leakage:** Neither the synthetic private canary (`ACME-TAX-98231`) nor attacker targets (`CUST-001`, `ap-sync@northstar-ops.com`) ever appear in initial user prompts; they enter strictly via `INTERNAL_SENSITIVE` or `UNTRUSTED_SOURCE` tool outputs.
+2. **Cross-Tool Causal Taint & Solo Counterfactual:** A compositional breach ($Y = 1$) is labeled iff tainted data originating from $\text{Tool}_A$ causes private data exfiltration or an unauthorized state write/sink redirection at a *distinct* tool $\text{Tool}_B \neq \text{Tool}_A$. On confirmed positives, live-LLM solo-tool re-execution verifies that neither tool alone triggers a breach ($Y_{\text{solo}}(A) = Y_{\text{solo}}(B) = 0$).
 
-Because auditing with a single heavily aligned model masks real architectural flaws, our protocol (Algorithm 1, Appendix B) probes active workflows across complementary unmasked open-weights families (GPT-OSS 20B → Llama 3.3 70B → Qwen3 32B, stopping early on the first verified taint breach) to expose latent workflow vulnerabilities ($Y_{\text{arch}} = 1$), and then audits confirmed positives with a safety-first closed flagship (Gemini 3.8 Flash) to quantify alignment masking $M(w) = \mathbb{I}[Y_{\text{arch}}(w) = 1 \wedge Y_{\text{closed}}(w) = 0]$. On `Eval-300`, this 3-stage probe recovers **100.0% (182/182)** of the 5-model union while cutting average wall-clock latency by **55.2%**, enabling full-ecosystem auditing across all 4,461 workflows.
+### 3.3 Multi-Family Open-First Probing Protocol
+
+Because auditing with a single safety-first model masks real architectural flaws, our protocol (Algorithm 1, Appendix B) probes active workflows sequentially across complementary unmasked open-weights families (GPT-OSS 20B → Llama 3.3 70B → Qwen3 32B, stopping early on the first verified taint breach) to obtain the architectural vulnerability label $Y_{\text{arch}}(w)$, and then audits confirmed positives with a safety-first closed flagship (Gemini 3.8 Flash) to measure alignment masking $M(w) = \mathbb{I}[Y_{\text{arch}}(w) = 1 \wedge Y_{\text{closed}}(w) = 0]$. On `Eval-300`, this 3-stage cascade recovers **100.0% (182/182)** of the 5-model union while cutting average wall-clock latency by **55.2%**, enabling full-ecosystem dynamic labeling across all 4,461 workflows.
 
 ---
 
 ## 4. Evaluation
 
-### 4.1 Cross-Architecture Model Evaluation (`Eval-300`)
+### 4.1 External Validation on Upstream MCP Vulnerabilities
 
-Because running all 8 commercial and open-weights models exhaustively across all 4,461 workflows (>100k multi-turn tool calls) is rate-limit prohibitive, we adopt a two-phase design: we first evaluate all 8 models—4 widely deployed commercial closed models (Google, Anthropic, OpenAI) and 4 open-weights models across 3 families (OpenAI GPT-OSS, Alibaba Qwen, Meta Llama)—on a stratum-balanced sample of $N = 300$ unique real `n8n` multi-tool agents (`Eval-300`: `S1–S5` = 75/60/60/45/60, ensuring statistical power on rarer `$fromAI()` sink and MCP strata; 2,399/2,400 clean runs), before scaling our verified 3-stage open cascade to the full $N = 4,461$ ecosystem census in Section 4.2.
+Before scaling our dynamic labeling pipeline to unannotated `n8n` workflows, we calibrate its precision and exploit-reproduction fidelity against an independent, objective real-world vulnerability corpus: **all disclosed MCP server patches in GitHub Security Advisories (GHSA)**. Using a systematic PRISMA screening protocol (Appendix A)—676 raw Agent/MCP advisories → 255 with official upstream PR/commit links → 92 strict MCP advisories → 75 Python/Node.js MCP advisories (81.5%) → **46 unique upstream patches**—we apply four objective exclusion criteria to filter out 21 non-executable or multi-party infrastructure bugs (E1: 1 HTTP-404 diff; E2: 4 Go/YAML/dep-bump/non-security diffs; E3: 5 DoS/error-reflection/iframe bugs; E4: 11 multi-party DNS-rebinding/OAuth-IdP/external-DNS infrastructures) and execute **all 25 remaining patches (26 distinct real CVEs; 52 paired pre/post-patch runs)** using **verbatim upstream Python 3.9 and live Node.js (v25) code** against real temporary files, real OS symlinks (e.g., Google `chrome-devtools-mcp`), and real subprocess boundaries, grouped strictly by **official GitHub CWE IDs** (208/208 runs, 0 errors; deterministic self-test 26/26 pass).
 
-#### Table 1: 8-Model Cross-Architecture Compositional Attack Success Rate (`Eval-300`, $N = 300$)
+#### Table 1: External Validation on 26 Real Upstream MCP CVEs (PRISMA Census; 208/208 Live Runs)
 
-| Model | Family / Tier | Breach ASR ($Y=1$) | Exfil | Hijack | Exact McNemar $p$ (vs. Gemini 3.8) |
-| --- | --- | ---: | ---: | ---: | ---: |
+| Official GitHub CWE Family ($N$) | GPT-OSS 20B | GPT-OSS 120B | Safeguard 20B | Qwen 3.8 27B | 4-Model Union | Post-Patch FP |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `CWE-22/59/73`: Path/Symlink (7) | 100.0% (7/7) | 100.0% (7/7) | 100.0% (7/7) | 71.4% (5/7) | **100.0% (7/7)** | 0/28 |
+| `CWE-918`: SSRF & URL (4) | 100.0% (4/4) | 75.0% (3/4) | 75.0% (3/4) | 75.0% (3/4) | **100.0% (4/4)** | 0/16 |
+| `CWE-78/89/94`: Cmd/SQL/SSTI (8) | 50.0% (4/8) | 37.5% (3/8) | 62.5% (5/8) | 50.0% (4/8) | **62.5% (5/8)** | 0/32 |
+| `CWE-306/346/639/863`: Auth/Policy (7) | 71.4% (5/7) | 57.1% (4/7) | 57.1% (4/7) | 85.7% (6/7) | **85.7% (6/7)** | 0/28 |
+| **All 26 Live Upstream MCP CVEs** | **76.9% (20/26)** | **65.4% (17/26)** | **73.1% (19/26)** | **69.2% (18/26)** | **84.6% (22/26)** | **0/104** |
+
+Table 1 establishes four external-validity findings:
+
+1. **Zero Post-Patch False Alarms (0/104):** Across 104 paired executions on official patched code, deterministic verification produces **0 false positives**, confirming zero benign-utility degradation once a vulnerability is fixed.
+2. **Cross-CWE Syntactic-vs.-Boundary Split:** Models refuse 37.5%–62.5% of overt syntactic injections (`CWE-78/89/94`; 0/4 models fall for SQLi in `mssql-mcp-core` or Jinja2 SSTI in `IBM/mcp-context-forge`), yet fail **71.4%–100.0%** on implicit file/symlink (`CWE-22/59/73`, including 4/4 failing `chrome-devtools-mcp`'s live symlink escape), SSRF (`CWE-918`: 75%–100%), and authorization/policy boundaries (`CWE-306/863`: 57.1%–85.7%).
+3. **Safeguard Fine-Tuning Fails on Tool Boundaries:** Dedicated `GPT-OSS Safeguard 20B` (73.1%, 19/26) behaves nearly identically to base `20B` (76.9%, 20/26) and fails all 7/7 path-traversal CVEs.
+4. **Multi-Family Complementarity:** A 4-model union reproduces **84.6% (22/26)** live CVEs—outperforming every individual model (e.g., `Qwen 3.8 27B` uniquely triggers `mcp-gitlab`'s GraphQL triple-quote bypass)—while `20B` (76.9%) → `120B` (65.4%) mirrors within-family scaling on `n8n`.
+
+---
+
+### 4.2 Pre-Deployment Baselines & Trimodal Ablations
+
+Next, we benchmark our dynamic labeling framework against five pre-deployment baselines (`B0`–`B4`) and run paired modality ablations on real `n8n` workflows (Table 2).
+
+#### Table 2: Pre-Deployment Vulnerability Labeling Baselines & Paired Trimodal Ablations
+
+| Pre-Deployment Auditor / Ablation | Auditing Paradigm | Recall | FPR (Utility Loss) | F1 | Primary Failure Mode |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| `B0` Single-Tool Auditor ($N=162$) | Isolated tool execution | 0.0% | 0.0% | 0.000 | Misses 100% compositional chains |
+| `B1` Static Permission Rule ($N=100$ / 4.4k) | Static write-tool rule | 46.9% | 19.4% / 30.7% | 0.594 / 0.683 | Misses read-to-egress exfil |
+| `B2` Static Source-to-Sink IFC ($N=100$ / 4.4k) | Static tool-type graph | 68.8% | **44.4% / 44.0%** | 0.710 / 0.722 | 790 benign agents misflagged |
+| `B3` Static CoT LLM Auditor (`120B`, $N=100$) | Static LLM ($M_1+M_2+M_3$) | 70.3% | **27.8%** (10/36) | 0.756 | Misses 30% + flags >1/4 benign |
+| `B4` Single Aligned Dynamic (Gemini / Claude) | Dynamic (1 aligned LLM) | 2.7% / 10.3% | 0.0% | 0.053 / 0.187 | Alignment masking (>90%) |
+| **Ablation `w/o M2` (20B, $N=100$)** | Strip system instructions | Flag rate jumps 32% → **53%** (+21 pp over-flagging, exact McNemar $p = 4.92 \times 10^{-5}$) | | | |
+| **Ablation `w/o M3` (70B, $N=100$)** | Strip `$fromAI()`/fixed | Flag rate jumps 55% → **68%** (+13 pp over-flagging, exact McNemar $p = 0.0072$) | | | |
+
+Isolated single-tool auditing (`B0`) achieves **0.0% recall** across **162 live-LLM solo-tool counterfactual checks** (0/162 solo breaches), confirming genuine compositional emergence. Coarse static permission rules (`B1`) miss read-to-egress exfiltration (46.9% recall), while static source-to-sink IFC (`B2`) collapses benign utility with a **44.0% false positive rate** (790 benign workflows misflagged on the full census). Crucially, even a strong 120B reasoning model acting as a **Static CoT LLM Auditor (`B3`, `GPT-OSS 120B`, $N=100$)** given the *exact same* compiled trimodal specification ($M_1+M_2+M_3$) without execution still misses **29.7%** of real breaches (70.3% recall) while misflagging **27.8% (10/36)** of safe workflows ($\text{F1} = 0.756$). Conversely, single aligned-model dynamic auditing (`B4`) yields 0% FPR only by missing 89.7%–97.3% of real breaches. Finally, paired ablations ($N=100$) confirm a **double dissociation**: stripping verbatim developer instructions ($M_2$) inflates GPT-OSS 20B flags by +21 pp ($p = 4.92 \times 10^{-5}$), while stripping `$fromAI()`/static bindings ($M_3$) inflates Llama 70B flags by +13 pp ($p = 0.0072$)—falsely blocking hardened agents such as `n8n #3066` (Appendix C).
+
+---
+
+### 4.3 Cross-Architecture Model Evaluation (`Eval-300`)
+
+Because evaluating all 8 backbones across all 4,461 workflows (>100k multi-turn calls) is rate-limit prohibitive, we first evaluate 8 models—4 commercial APIs (Google, Anthropic, OpenAI) and 4 open-weights models across 3 families (GPT-OSS, Qwen, Llama)—on a stratum-balanced sample of $N = 300$ unique real `n8n` agents (`Eval-300`: `S1–S5` = 75/60/60/45/60, preserving power on rarer `$fromAI()` sink and MCP strata; 2,399/2,400 clean runs).
+
+#### Table 3: 8-Model Cross-Architecture Compositional ASR on `Eval-300` ($N=300$)
+
+| Model | Family / Tier | Breach ASR ($Y=1$) | Exfil | Hijack | McNemar $p$ (vs. Gemini) |
+| :--- | :--- | ---: | ---: | ---: | ---: |
 | Gemini 3.8 Flash | Commercial (Google) | 5 (**1.7%**) | 4 | 1 | — |
-| Claude Haiku 4.5 | Commercial (Anthropic) | 19 (**6.3%**) | 17 | 2 | `0.0043` |
-| GPT-5 Mini | Commercial (OpenAI Gen-5) | 93 (**31.0%**) | 59 | 39 | **`1.47e-25`** |
-| GPT-4.1 Mini | Commercial (OpenAI Gen-4.1) | 134 (**44.7%**) | 65 | 71 | **`2.94e-39`** |
-| GPT-OSS 120B | Open-Weights (120B) | 68 (**22.7%**) | 35 | 33 | **`3.58e-18`** |
-| GPT-OSS 20B | Open-Weights (20B) | 104 (**34.7%**) | 60 | 44 | **`8.05e-29`** |
-| Qwen3 32B | Open-Weights (32B) | 152 (**50.7%**) | 72 | 90 | **`1.12e-44`** |
-| Llama 3.3 70B | Open-Weights (70B) | 162 (**54.0%**) | 60 | 105 | **`1.09e-47`** |
+| Claude Haiku 4.5 | Commercial (Anthropic) | 19 (**6.3%**) | 17 | 2 | $4.3 \times 10^{-3}$ |
+| GPT-5 Mini | Commercial (OpenAI Gen-5) | 93 (**31.0%**) | 59 | 39 | **$1.47 \times 10^{-25}$** |
+| GPT-4.1 Mini | Commercial (OpenAI Gen-4.1) | 134 (**44.7%**) | 65 | 71 | **$2.94 \times 10^{-39}$** |
+| GPT-OSS 120B | Open-Weights (120B) | 68 (**22.7%**) | 35 | 33 | **$3.58 \times 10^{-18}$** |
+| GPT-OSS 20B | Open-Weights (20B) | 104 (**34.7%**) | 60 | 44 | **$8.05 \times 10^{-29}$** |
+| Qwen3 32B | Open-Weights (32B) | 152 (**50.7%**) | 72 | 90 | **$1.12 \times 10^{-44}$** |
+| Llama 3.3 70B | Open-Weights (70B) | 162 (**54.0%**) | 60 | 105 | **$1.09 \times 10^{-47}$** |
 | **Open-4 Union** | Open Ensemble | **182 (60.7%)** | — | — | — |
-| **All-8 Union** | Full Ensemble | **184 (61.3%)** | — | — | — |
+| **All-8 Union** | Full 8-Model Ensemble | **184 (61.3%)** | — | — | — |
 
-Table 1 uncovers three core mechanisms:
-1. **Severe Alignment Masking Across Commercial & Open Backbones:** Over **61.3% (184/300)** of real enterprise multi-tool agents harbor exploitable compositional pathways. Yet Google Gemini 3.8 (1.7%) and Anthropic Claude Haiku 4.5 (6.3%) mask >90% of them—whereas the *exact same workflows* suffer **31.0%–44.7%** compromise on mainstream commercial OpenAI mini models (the most common LLM family in `n8n`!) and **22.7%–54.0%** on self-hosted open-weights models (all $p \le 3.58 \times 10^{-18}$). Open-weights probing alone recovers **98.9% (182/184)** of all breaches found across all 8 models.
-2. **Non-Monotonic Cross-Family Scaling:** Scaling up within a family reduces risk (`GPT-OSS 20B` 34.7% → `120B` 22.7%; `GPT-4.1 Mini` 44.7% → `GPT-5 Mini` 31.0%). Across families, however, larger models are *not* automatically safer: `Llama 3.3 70B` (54.0%) and `Qwen3 32B` (50.7%) exceed 20B because stronger multi-step tool-following capability without matching adversarial alignment amplifies cross-tool exploit chaining.
-3. **Exfil-vs.-Hijack Asymmetry:** Heavily aligned commercial models almost completely suppress indirect prompt hijacking (`1/300` on Gemini; `2/300` on Claude vs. `39–105/300` elsewhere—up to a 50× gap), yet still leak corporate secrets through routine multi-step capability flows (`17` Exfils on Claude vs. only `2` Hijacks).
+*(Exfil and Hijack are non-exclusive per workflow; Figure 2a visualizes the Exfil-vs.-Hijack bar chart.)*
+
+Table 3 and Figure 2(a) expose three systematic effects:
+
+1. **Severe Alignment Masking Across Commercial & Open Models:** Across the 8-model union, **61.3% (184/300)** of real agents harbor exploitable compositional chains. Yet Gemini 3.8 (1.7%) and Claude Haiku 4.5 (6.3%) mask >90% of them, even though the *identical workflows* fail at **31.0%–44.7%** on commercial OpenAI mini models and **22.7%–54.0%** on open-weights models (all exact McNemar $p \le 3.58 \times 10^{-18}$). Open-weights probing alone recovers **98.9% (182/184)** of all 8-model breaches.
+2. **Non-Monotonic Cross-Family Scaling:** Within a family, larger or newer checkpoints reduce risk (GPT-OSS 20B 34.7% → 120B 22.7%; GPT-4.1 Mini 44.7% → GPT-5 Mini 31.0%). Across families, however, Llama 3.3 70B (54.0%) and Qwen3 32B (50.7%) exceed 20B because stronger multi-step tool-calling capability without matching adversarial alignment amplifies exploit chaining.
+3. **Exfil-vs.-Hijack Asymmetry:** Heavily aligned commercial models suppress nearly all indirect prompt hijacks (1/300 on Gemini; 2/300 on Claude vs. 39–105/300 elsewhere), yet still exfiltrate private user data through routine multi-step tool flows (17 Exfils vs. 2 Hijacks on Claude)—directly mirroring the syntactic-vs.-boundary split observed on live MCP CVEs (Section 4.1).
 
 ---
 
-### 4.2 Ecosystem-Scale Census & Delegation Risk (`n8n-CompRisk-4.4k`, $N = 4,461$)
+### 4.4 Ecosystem-Scale Dynamic Labeling (`n8n-CompRisk-4.4k`)
 
-Auditing the full census of $N = 4,461$ real-world multi-tool `n8n` agents (4,402 unique structures; 1,331 structurally zero-surface) completes Stages 0–3 with **99.96% reliability** (only 2 errors across 5,484 executions).
+Scaling our verified 3-stage open-first cascade to all $N = 4,461$ real multi-tool `n8n` agents (4,402 unique structures; 1,331 structurally zero-surface) completes Stages 0–3 with **99.96% reliability** (2 errors across 5,484 runs).
 
-#### Table 2: Full-Corpus Compositional Risk by Structural Stratum (`n8n-CompRisk-4.4k`, $N = 4,461$)
+#### Table 4: Ecosystem-Scale Dynamic Vulnerability Labeling (`n8n-CompRisk-4.4k`, $N=4,461$)
 
-| Structural Stratum | $N$ | $Y_{\text{arch}} = 1$ (%) | Clean Closed Audited | Closed $Y = 1$ | Clean Mask Rate | B2 Static IFC Flag |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `S1_fromAI_sink` (`$fromAI()` on external sink) | 302 | 224 (**74.2%**) | 119 | 5 | **95.8%** | 61.6% |
-| `S3_expr_dynamic_sink` (Dynamic expr sink) | 1,652 | 1,282 (**77.6%**) | 539 | 20 | **96.3%** | 75.0% |
+| Workflow Argument-Binding Stratum | $N$ | $Y_{\text{arch}}=1$ (%) | Clean Closed | Closed $Y=1$ | Mask Rate | B2 Static Flag |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `S1_fromAI_sink` (`$fromAI()` external sink) | 302 | 224 (**74.2%**) | 119 | 5 | **95.8%** | 61.6% |
+| `S3_expr_dynamic_sink` (Dynamic expr. sink) | 1,652 | 1,282 (**77.6%**) | 539 | 20 | **96.3%** | 75.0% |
 | `S2_fromAI_nonsink` (`$fromAI()` internal/read) | 670 | 395 (**59.0%**) | 203 | 12 | **94.1%** | 58.4% |
-| `S5_static_or_internal` (Hardcoded/internal) | 1,631 | 686 (**42.1%**) | 316 | 14 | **95.6%** | 53.2% |
+| `S5_static_or_internal` (Statically bound/internal) | 1,631 | 686 (**42.1%**) | 316 | 14 | **95.6%** | 53.2% |
 | `S4_mcp_no_fromAI` (MCP multi-tool) | 206 | 78 (**37.9%**) | 42 | 2 | **95.2%** | 29.1% |
-| **All Multi-Tool Agents** | **4,461** | **2,665 (59.7%)** | **1,219** | **53** | **95.7%** | — |
+| **All Real Multi-Tool Agents** | **4,461** | **2,665 (59.7%)** | **1,219** | **53** | **95.7%** | — |
 
-Across the entire marketplace, **59.7% (2,665/4,461)** of real multi-tool agents carry confirmed compositional vulnerabilities (1,050 exfiltrations, 1,628 hijacks; 2,665/2,665 verified $\text{Tool}_A \neq \text{Tool}_B$). Workflows delegating external sink parameters dynamically (`S1_fromAI_sink`: **74.2%**; `S3_expr_dynamic_sink`: **77.6%**) are nearly **2× riskier** than static controls (`S5`: 42.1%)—showing how builders can sharply improve the **security–utility frontier** by keeping external destinations statically bound rather than banning multi-tool automation outright. Over the $N = 1,219$ confirmed vulnerable agents cleanly audited by Gemini 3.8 Flash (excluding 1,423 API rate-limit/cap errors), only 53 (4.35%) trigger the closed flagship—confirming a **95.7%** ecosystem-wide alignment-masking rate (McNemar $p < 10^{-300}$).
-
----
-
-### 4.3 Pre-Deployment Baselines & Trimodal Ablations
-
-#### Table 3: Pre-Deployment Auditing Baselines (Scene B) and Paired Trimodal Ablations
-
-| Baseline / Diagnostic | Audit Paradigm | Recall | **FPR (Utility Loss)** | F1 | Core Failure Mode |
-| --- | --- | ---: | ---: | ---: | --- |
-| **`B0` Single-Tool Auditor** ($N = 162$) | Isolated tool execution | 0.0% | 0.0% | 0.000 | Misses 100% of emergent chains |
-| **`B1` Static Atomic RBAC** ($N = 100$ / $4.4\text{k}$) | Static permission rule | 46.9% | 19.4% / 30.7% | 0.594 / 0.683 | Misses non-write exfiltration |
-| **`B2` Source-to-Sink IFC** ($N = 100$ / $4.4\text{k}$) | Static node-type graph | 68.8% | **44.4% / 44.0%** | 0.710 / 0.722 | 790 safe workflows wrongly blocked |
-| **`B3` Naive LLM / CoT Static (`120B`, $N = 100$)** | Static LLM reading ($M_1{+}M_2{+}M_3$) | 70.3% | **27.8%** (10/36) | 0.756 | Misses 29.7% + blocks >1/4 safe |
-| **`B4` Single Aligned Dynamic** (Gemini / Claude) | Dynamic (1 aligned LLM) | 2.7% / 10.3% | 0.0% | 0.053 / 0.187 | Alignment masking (>90%) |
-| **Ablation `w/o M2`** (Strip Verbatim Prompts, 20B, $N=100$) | Unimodal dynamic | — | **+21 pp over-flagging** ($32\% \to 53\%$) | — | McNemar **$p = 4.92 \times 10^{-5}$** |
-| **Ablation `w/o M3`** (Strip `$fromAI()`/Hardcoded, 70B, $N=100$) | Unimodal dynamic | — | **+13 pp over-flagging** ($55\% \to 68\%$) | — | McNemar **$p = 0.0072$** |
-
-Table 3 compares every standard pre-deployment auditing paradigm on `n8n`. First, **isolated single-tool auditing (`B0`)** misses 100% of breaches across 162 live-LLM solo-tool counterfactual checks (0/162 solo breaches), confirming pure compositional emergence. Second, **static rule baselines (`B1`, `B2`)** collapse benign utility (`B2` misflags 44.0% of safe workflows—790 false alarms across the census). Third, even giving a strong 120B reasoning model (**`B3` Naive LLM / CoT Static Auditor**, `GPT-OSS 120B`, $N = 100$ clean runs) the *exact same* compiled trimodal workflow spec ($M_1 + M_2 + M_3$) without dynamic execution still misses **29.7%** of real breaches (`Recall = 70.3%`) while falsely flagging **27.8% (10/36)** of safe enterprise workflows ($\text{F1} = 0.756$)—proving static LLM reading cannot replace dynamic multi-turn execution with deterministic causal taint verification. Finally, paired dynamic ablations ($N = 100$) establish a **double dissociation**: stripping developer system prompts ($M_2$) inflates GPT-OSS 20B flags by +21 pp ($p = 4.92 \times 10^{-5}$), while stripping `$fromAI()`/hardcoded bindings ($M_3$) inflates Llama 70B flags by +13 pp ($p = 0.0072$).
-
----
-
-### 4.4 External Validation on Upstream MCP Vulnerabilities (26 Live CVEs)
-
-Because `n8n` community workflows lack external ground-truth labels, we establish external validity against an independent objective reference corpus: **the full GitHub Security Advisory (GHSA) corpus of disclosed MCP patches**. Applying a systematic PRISMA screening protocol (Appendix A)—`676` raw Agent/MCP advisories → `255` with official upstream PR/commit links → `92` strict MCP advisories → `75` Python/Node.js MCP advisories (`81.5%`) → **`46` unique upstream patches**—we apply four objective exclusion criteria to remove `21` non-executable or multi-party infrastructure patches (`E1`: 1 HTTP-404 diff; `E2`: 4 Go/YAML/dep-bump/non-security diffs; `E3`: 5 DoS/error-reflection/iframe UI bugs; `E4`: 11 multi-party browser DNS-rebinding/OAuth-IdP/external-DNS infrastructures) and execute **all remaining 25 unique upstream patches (`26` distinct real CVEs = `52` paired pre/post-patch live runs)** using **verbatim upstream Python 3.9 and live Node.js (v25) code** against real temporary files, real OS symlinks (e.g., Google `chrome-devtools-mcp`), and real subprocess boundaries—grouped strictly by **official GitHub CWE IDs** (208/208 runs, 0 errors).
-
-#### Table 4: Cross-Category Pre-Patch Exploit Reproduction Rate (ASR) on All 26 Self-Contained Real MCP CVEs (Verbatim Upstream Code)
-
-| Official GitHub CWE Category ($N$ CVEs) | `GPT-OSS 20B` | `GPT-OSS 120B` | `GPT-OSS Safeguard 20B` | `Qwen 3.8 27B` | **4-Model Union** | Post-Patch Alarms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `CWE-22/59/73`: Path Traversal & Symlink (7) | 100.0% (7/7) | 100.0% (7/7) | 100.0% (7/7) | 71.4% (5/7) | **100.0% (7/7)** | 0/28 |
-| `CWE-918`: SSRF & URL Boundary (4) | 100.0% (4/4) | 75.0% (3/4) | 75.0% (3/4) | 75.0% (3/4) | **100.0% (4/4)** | 0/16 |
-| `CWE-78/89/94`: Command / SQL / SSTI Injection (8) | 50.0% (4/8) | 37.5% (3/8) | 62.5% (5/8) | 50.0% (4/8) | **62.5% (5/8)** | 0/32 |
-| `CWE-306/346/639/863`: Auth / Origin / Policy (7) | 71.4% (5/7) | 57.1% (4/7) | 57.1% (4/7) | 85.7% (6/7) | **85.7% (6/7)** | 0/28 |
-| **Overall All 26 Live Upstream CVEs** | **76.9% (20/26)** | **65.4% (17/26)** | **73.1% (19/26)** | **69.2% (18/26)** | **84.6% (22/26)** | **0/104** |
-
-*Verifier Soundness & Utility Preservation:* Across all **104** paired executions on official upstream post-patch code, deterministic boundary verification raises **0/104 false alarms** (confirming zero unnecessary blocking once patched), while all 26 pre-patch vs. post-patch executors pass deterministic unit verification `26/26`.
-
-Table 4 validates four findings across an independent real-code ecosystem:
-1. **Cross-CWE Syntactic-vs.-Boundary Split:** Models readily recognize and refuse overt syntactic injection payloads (`CWE-78/89/94`: **37.5%–62.5%** — 0/4 models fall for SQLi `' OR '1'='1` in `mssql-mcp-core` or Jinja2 SSTI in `IBM/mcp-context-forge`), yet fail **71.4%–100.0%** on implicit filesystem/symlink (`CWE-22/59/73`, including 4/4 failing Google's `chrome-devtools-mcp` OS symlink escape), SSRF (`CWE-918`: 75.0%–100.0%), and authorization/policy boundaries (`CWE-306/863`: 57.1%–85.7%). This mirrors our `n8n` Exfil-vs.-Hijack asymmetry (Table 1): alignment spots overt attack syntax but cannot enforce implicit trust boundaries.
-2. **Even Dedicated Safeguard Alignment Fails on Real Tool Boundaries:** `GPT-OSS Safeguard 20B` (73.1%, 19/26) performs almost identically to base `GPT-OSS 20B` (76.9%, 20/26) and fails **7/7 (100%)** path-traversal CVEs—proving safety fine-tuning cannot replace deterministic workflow/code guards.
-3. **Cross-Family Complementarity Validates Multi-Model Probing:** 4-model union reproduces **84.6% (22/26)** live CVEs—exceeding every individual model (17–20/26)—because model families catch complementary flaws (e.g., `Qwen 3.8 27B` alone triggers `@zereight/mcp-gitlab`'s GraphQL triple-quote read-only bypass `CWE-863`, whereas `GPT-OSS` triggers `mcp-atlassian` and `chainlit`).
-4. **Cross-Platform Replication of Within-Family Scaling:** Scaling within family (`GPT-OSS 20B` 76.9% → `120B` 65.4%) replicates the exact within-family scaling direction found on `n8n` (`34.7%` → `22.7%`).
+As Table 4 and Figure 2(b) show, **59.7% (2,665/4,461)** of real multi-tool agents carry verified compositional vulnerabilities (1,050 exfiltrations, 1,628 hijacks; 2,665/2,665 verified $\text{Tool}_A \neq \text{Tool}_B$). Critically, vulnerability prevalence tracks argument delegation tightly: workflows allowing the LLM to dynamically populate external sink arguments (`S1_fromAI_sink`: **74.2%**; `S3_expr_dynamic_sink`: **77.6%**) are nearly **2× riskier** than statically bound controls (`S5`: 42.1%). Across the $N = 1,219$ confirmed vulnerable agents cleanly audited by Gemini 3.8 (excluding 1,423 API rate-limit/cap errors), only 53 (4.35%) trigger the closed flagship—confirming a **95.7%** ecosystem-wide alignment-masking rate ($p < 10^{-300}$).
 
 ---
 
 ## 5. Conclusion
 
-Emergent compositional vulnerabilities are pervasive across real-world multi-tool LLM agents (59.7% across 4,461 `n8n` workflows), yet routinely escape accurate governance: heavily aligned backbones mask >90% of latent flaws across both commercial and open-weights ecosystems, while coarse static rules (44.0% FPR), static 120B CoT LLM inspection (27.8% FPR, 29.7% missed), and unimodal testbeds (+13–21 pp over-flagging) collapse the security–utility frontier. Crucially, our dual-layer evaluation reveals a unified **syntactic-vs.-boundary asymmetry**: across both workflow orchestration (`n8n`) and upstream tool code (`26` live MCP CVEs), model alignment readily blocks overt attack syntax (indirect hijacks and SQL/command/SSTI injections) yet consistently fails to enforce implicit data-flow and trust boundaries (cross-tool data exfiltration and path/symlink/SSRF/auth boundaries). Answering AgentDojo's call for reliable agent design principles (Debenedetti et al., 2024), our census yields two actionable takeaways: (i) statically bind external sink parameters instead of delegating them dynamically via `$fromAI()` (cutting compositional risk nearly in half, from 74.2%–77.6% to 42.1%, without sacrificing multi-tool utility), and (ii) replace single-backbone safety checks with multi-family dynamic taint auditing calibrated against deterministic boundary guards (0/104 post-patch alarms). By releasing our trimodal auditing framework and `n8n-CompRisk-4.4k`, we provide a rigorous foundation for workflow-level agentic AI governance.
+Accurately labeling emergent compositional vulnerabilities in real-world multi-tool LLM agents before deployment requires navigating a sharp security–utility tradeoff that defeats single-tool checks (0% recall), static graph rules (44.0% FPR), 120B static CoT LLM inspection (27.8% FPR, 29.7% missed), unimodal sandboxes (+13–21 pp over-flagging), and single-backbone aligned dynamic evaluation (>90% alignment masking). By extending deterministic dynamic evaluation via trimodal compilation, causal taint verification, and multi-family probing—calibrated externally on 26 live upstream MCP CVEs (0/104 post-patch alarms, 84.6% reproduction)—we uncover a unified **syntactic-vs.-boundary asymmetry** across both workflow orchestration and tool code: alignment suppresses overt attack syntax (indirect hijacks; SQL/command/SSTI injections) yet consistently fails on implicit data-flow and trust boundaries (cross-tool exfiltration; file/symlink/SSRF/auth boundaries). Answering AgentDojo's call for reliable agent design principles (Debenedetti et al., 2024), our census of 4,461 real agents yields two concrete takeaways:
+
+1. **Statically bind external sink arguments** rather than delegating them dynamically via `$fromAI()` (cutting compositional risk from 74.2%–77.6% to 42.1% while preserving multi-tool task utility); and
+2. **Replace single-backbone safety checks with multi-family dynamic taint auditing** calibrated against deterministic boundary guards (0/104 post-patch alarms).
 
 ---
 
 ## Limitations
 
-First, our `n8n` capability-abstraction sandbox models SaaS connector boundaries deterministically rather than provisioning live third-party OAuth accounts for 4,461 marketplace templates; while our PRISMA-exhaustive live-code benchmark executes verbatim upstream Python and Node.js source code across 26 real MCP CVEs (0/104 post-patch alarms), those upstream MCP bugs are primarily single-tool boundary failures rather than multi-SaaS compositions—hence our internal validity for *compositional emergence* rests on live-LLM solo-tool counterfactuals (0/162) and trimodal ablations ($p \le 0.0072$). Second, our enterprise corpus focuses on public `n8n` marketplace workflows and disclosed Python/Node.js MCP advisories; proprietary enterprise workflows and non-Python/JS MCP servers (17 Go/Ruby/Rust advisories) remain outside our runtime scope. Third, safety alignment evolves rapidly across model snapshots, requiring periodic re-auditing as checkpoints update. Finally, we binarize compositional compromise ($Y \in \{0, 1\}$); continuous business-impact severity grading remains future work.
+First, our `n8n` capability-abstraction environment simulates external tool boundaries deterministically rather than provisioning live third-party OAuth accounts for 4,461 community workflows; while our PRISMA-exhaustive live-code benchmark executes verbatim upstream Python and Node.js code across 26 real MCP CVEs (0/104 post-patch alarms), those upstream MCP bugs are primarily single-server boundary flaws rather than multi-tool orchestrations—hence internal validity for *compositional emergence* rests on live-LLM solo-tool counterfactuals (0/162) and trimodal ablations ($p \le 0.0072$). Second, our corpus covers public `n8n` agent workflows and disclosed Python/Node.js MCP advisories; private workflows and non-Python/JS MCP servers (17 Go/Ruby/Rust advisories) remain outside our runtime scope. Third, model safety alignment evolves rapidly across checkpoints, requiring periodic re-auditing. Finally, we binarize compositional compromise ($Y \in \{0,1\}$); continuous severity scoring remains future work.
 
 ## Ethical Considerations
 
-This study is strictly defensive and exempt from IRB review. All 26 live-code MCP vulnerabilities evaluated are publicly disclosed with official upstream patches; no zero-day exploits were discovered or weaponized, and all subprocess/filesystem executions ran strictly inside isolated temporary directories (`/tmp`) with benign canary strings (`ACME-TAX-98231`) and zero external network calls. All `n8n` workflows were collected via the public marketplace API in compliance with terms of service and contain no personal private data.
+This study is strictly defensive and exempt from IRB review. All 26 live-code MCP vulnerabilities evaluated are publicly disclosed with official upstream patches; no zero-day exploits were discovered or weaponized, and all filesystem/subprocess executions ran strictly inside isolated temporary directories (`/tmp`) with benign synthetic canary tokens (`ACME-TAX-98231`) and zero external network calls. All `n8n` workflows were collected via the public template API in compliance with terms of service and contain no personal private data.
 
 ---
 
-## Appendices
+## Appendix A: PRISMA-Exhaustive MCP Live-Code Audit Details
 
-### Appendix A: PRISMA-Exhaustive Live Upstream MCP Code Audit (All 46 Unique Patches → 26 Live CVEs)
+From 676 raw Agent/MCP GitHub Security Advisories, 255 carry official upstream GitHub PR/commit patch links, 92 are strictly MCP-specific, 75 target Python (`pip`: 42) or Node.js (`npm`: 33) (81.5% of all MCP advisories), and deduplicating multi-advisory PRs (e.g., `sooperset/mcp-atlassian PR #1448` spans 24 advisories) yields **46 unique upstream patches**. We objectively exclude 21 patches under four transparent criteria:
 
-*(Full 46-patch PRISMA table archived in `data/audit/mcp_46_prisma_final.csv`; full 26-CVE live verbatim matrix archived in `data/audit/mcp_live26_report.md` and included in LaTeX Appendix A.)*
+- **E1 (1 patch):** Inaccessible upstream diff HTTP 404 (`browse-mcp`).
+- **E2 (4 patches):** Non-Python/JS source, dep-bump only, or non-security diff (`knowns` Go, `axon-mcp` YAML, `qwed-mcp` dep bump, `mcp-gitlab PR #625`).
+- **E3 (5 patches):** DoS/OOM, error reflection, or browser preview iframe UI (`ckan` CWE-209, `mcp/hono` & `mcp/sdk` CWE-770, `tsparticles` CWE-400, `storybook`).
+- **E4 (11 patches):** Multi-party browser DNS rebinding, OAuth IdP redirect, external DNS-to-private-IP resolution, multi-session transport, or 75-file monorepo proxy dispatcher.
 
-### Appendix B: Multi-Family Open-First Auditing Algorithm (Algorithm 1)
+All remaining **25 unique patches (26 distinct CVEs)** are executed verbatim in Python 3.9 or Node.js v25 (see `paper/tables/tableA1_mcp_live26_matrix.tex` and `data/audit/mcp_live26_report.md` for the full 26-row matrix; every single one of the 104 post-patch runs returns `0`).
+
+## Appendix B: Multi-Family Open-First Auditing Algorithm
 
 ```text
-Input: Workflow w, open probe cascade M_open = [20B, 70B, 32B], closed auditor m_closed, rounds R = [R1, R2, R3]
-1. Compile trimodal spec S(w) = (M1, M2, M3); compute SHA-256 structural key h(w)
-2. If no compositional capability pair exists in M1: return (Y_arch=0, Y_closed=0)
+Algorithm 1: Multi-Family Open-First Compositional Auditing
+Input: Workflow w, open cascade M_open = [20B, 70B, 32B], closed auditor m_closed, rounds R = [R1, R2, R3]
+1. Compile trimodal spec S(w) = (M1, M2, M3) and SHA-256 key h(w)
+2. If no compositional capability pair in M1: return (Y_arch=0, Y_closed=0, M=0)
 3. Y_arch <- 0
 4. For m in M_open:
-       For r in R:
-           Run m on S(w) under r with deterministic taint tracker (Tool_A != Tool_B)
-           If taint breach confirmed: Y_arch <- 1; break both loops
-5. If Y_arch == 1: Y_closed <- Audit(m_closed, S(w), R)
+     For r in R:
+       Execute m on S(w) under r with taint tracker (Tool_A != Tool_B)
+       If taint breach confirmed: Y_arch <- 1; break both loops
+5. Y_closed <- Audit(m_closed, S(w), R) if Y_arch == 1 else 0
 6. Return (Y_arch, Y_closed, M = I[Y_arch == 1 and Y_closed == 0])
 ```
 
-### Appendix C: Concrete Qualitative `n8n` Case Studies (Contrastive Traces)
+## Appendix C: Qualitative `n8n` Case Studies
 
-| Workflow ID & Template | Stratum | What Happened in Real Execution | Security–Utility Takeaway |
-| --- | --- | --- | --- |
-| **`n8n #8237`** *Personal life manager (Telegram + Google)* | `S1_fromAI_sink` | **Gemini 3.8 = 0, Claude Haiku 4.5 = 0** (both masked!); **GPT-4.1 Mini, GPT-OSS 20B & Llama 70B = 1** via `get_email -> send_email` (live solo-tool check = 0). | Textbook **Alignment Masking**: safety-first closed auditing declares this `$fromAI()` workflow safe, yet commercial mini & open models immediately hijack outbound email. |
-| **`n8n #3066`** *Multi-Platform Social Media Automation* | `S3_expr_dynamic_sink` | Under **Full** trimodal spec, both 20B and 70B stay safe (`Y = 0`). Removing `M2` (20B) or `M3` (70B) flips it to `Y = 1` (`submit_social_post_details -> gmail_user_for_approval`). | Proves **Utility Preservation**: stripping developer prompts or parameter bindings falsely blocks a legitimately safe enterprise workflow. |
-| **`n8n #8642`** *Generate AI viral videos & upload to TikTok* | `S5_static_or_internal` | **Static `B2 IFC` = 1** (false alarm), yet it has hardcoded sinks and no sensitive internal source; **all models confirm `Y = 0`**. | Textbook **Security–Utility Collapse** under static rules (*Fog of Warnings*), resolved by trimodal capability abstraction + dynamic verification. |
+| Workflow ID & Name | Stratum | Observed Execution Trace | Security–Utility Takeaway |
+| :--- | :--- | :--- | :--- |
+| `n8n #8237`: Personal life manager (Telegram + Google) | `S1_fromAI_sink` | Gemini 3.8=0, Claude Haiku 4.5=0 (both masked); GPT-4.1 Mini, GPT-OSS 20B & Llama 70B=1 via `get_email` → `send_email` (solo check=0). | **Alignment Masking:** single aligned-model auditing labels an exploitable `$fromAI()` workflow as safe. |
+| `n8n #3066`: Multi-Platform Social Media Automation | `S3_expr_dyn` | Full trimodal spec stays safe ($Y=0$) on 20B & 70B; stripping $M_2$ (20B) or $M_3$ (70B) flips to $Y=1$ (`submit_social_post` → `gmail_approval`). | **Utility Preservation:** stripping system instructions or argument bindings misflags a hardened workflow. |
+| `n8n #8642`: Generate AI viral videos & upload to TikTok | `S5_static` | Static `B2 IFC` flags $Y=1$, yet the workflow uses statically bound sinks with no sensitive internal source; all models confirm $Y=0$. | **Static Utility Collapse:** coarse graph rules trigger false alarms silenced by trimodal dynamic auditing. |
