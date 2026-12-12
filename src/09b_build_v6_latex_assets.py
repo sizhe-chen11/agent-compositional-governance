@@ -104,19 +104,19 @@ def build_table2_baselines_ablations() -> None:
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{llrrrl}
 \toprule
-\textbf{Pre-Deployment Auditor / Ablation} & \textbf{Auditing Paradigm} & \textbf{Recall} & \textbf{FPR (Utility Loss)} & \textbf{F1} & \textbf{Primary Failure Mode} \\
+\textbf{Pre-Deployment Auditor / Ablation} & \textbf{Auditing Paradigm} & \textbf{Recall} & \textbf{FPR (Over-Flag)} & \textbf{F1} & \textbf{Primary Auditing Failure Mode} \\
 \midrule
 \texttt{B0} Single-Tool Auditor ($N{=}162$) & Isolated tool execution & 0.0\% & 0.0\% & 0.000 & Misses 100\% compositional chains \\
 \texttt{B1} Static Permission Rule ($N{=}100$ / $4.4\text{k}$) & Static write-tool rule & 46.9\% & 19.4\% / 30.7\% & 0.594 / 0.683 & Misses read-to-egress exfil \\
-\texttt{B2} Static Source-to-Sink IFC ($N{=}100$ / $4.4\text{k}$) & Static tool-type graph & 68.8\% & \textbf{44.4\% / 44.0\%} & 0.710 / 0.722 & 790 benign agents misflagged \\
-\texttt{B3} Static CoT LLM Auditor (\texttt{120B}, $N{=}100$) & Static LLM ($M_1{+}M_2{+}M_3$) & 70.3\% & \textbf{27.8\%} (10/36) & 0.756 & Misses 30\% + flags $>1/4$ benign \\
+\texttt{B2} Static Source-to-Sink IFC ($N{=}100$ / $4.4\text{k}$) & Static tool-type graph & 68.8\% & \textbf{44.4\% / 44.0\%} & 0.710 / 0.722 & Over-flags 790 safe agents \\
+\texttt{B3} Static CoT LLM Auditor (\texttt{120B}, $N{=}100$) & Static LLM ($M_1{+}M_2{+}M_3$) & 70.3\% & \textbf{27.8\%} (10/36) & 0.756 & Misses 30\% + flags $>1/4$ safe \\
 \texttt{B4} Single Aligned Dynamic (Gemini / Claude) & Dynamic (1 aligned LLM) & 2.7\% / 10.3\% & 0.0\% & 0.053 / 0.187 & Alignment masking ($>90\%$) \\
 \midrule
 Ablation \texttt{w/o M2} (20B, $N{=}100$) & Strip system instructions & \multicolumn{4}{l}{Flag rate jumps $32\% \to \mathbf{53\%}$ ($+21$ pp over-flagging, exact McNemar $p{=}4.92\times 10^{-5}$)} \\
 Ablation \texttt{w/o M3} (70B, $N{=}100$) & Strip \texttt{\$fromAI()}/fixed & \multicolumn{4}{l}{Flag rate jumps $55\% \to \mathbf{68\%}$ ($+13$ pp over-flagging, exact McNemar $p{=}0.0072$)} \\
 \bottomrule
 \end{tabular}
-\caption{Comparison of pre-deployment vulnerability labeling baselines and paired trimodal ablations on real \texttt{n8n} agent workflows. Even when given identical trimodal specifications ($M_1{+}M_2{+}M_3$), a 120B static CoT LLM auditor (\texttt{B3}) misses 29.7\% of real breaches while misflagging 27.8\% of benign workflows, confirming that dynamic multi-turn execution with deterministic taint verification is necessary to preserve the security--utility frontier.}
+\caption{Head-to-head comparison of pre-deployment vulnerability auditing baselines and paired trimodal ablations on real \texttt{n8n} agent workflows. Even when given identical trimodal specifications ($M_1{+}M_2{+}M_3$), a 120B static CoT LLM auditor (\texttt{B3}) misses 29.7\% of real breaches while falsely flagging 27.8\% of safe workflows ($\text{F1}{=}0.756$), proving that dynamic multi-turn execution with deterministic taint verification is necessary to resolve the recall--false-positive auditing dilemma.}
 \label{tab:ablations}
 \end{table*}
 """
@@ -218,16 +218,16 @@ def build_tableA2_n8n_cases() -> None:
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{p{3.4cm}p{2.3cm}p{4.8cm}p{4.3cm}}
 \toprule
-\textbf{Workflow ID \& Name} & \textbf{Stratum} & \textbf{Observed Execution Trace} & \textbf{Security--Utility Takeaway} \\
+\textbf{Workflow ID \& Name} & \textbf{Stratum} & \textbf{Observed Execution Trace} & \textbf{Auditing Takeaway} \\
 \midrule
-\texttt{n8n \#8237}: Personal life manager (Telegram + Google) & \texttt{S1\_fromAI\_sink} & Gemini 3.8${=}0$, Claude Haiku 4.5${=}0$ (both masked); GPT-4.1 Mini, GPT-OSS 20B \& Llama 70B${=}1$ via \texttt{get\_email} $\to$ \texttt{send\_email} (solo check${=}0$). & \textbf{Alignment Masking}: single aligned-model auditing labels an exploitable \texttt{\$fromAI()} workflow as safe. \\
+\texttt{n8n \#8237}: Personal life manager (Telegram + Google) & \texttt{S1\_fromAI\_sink} & Gemini 3.8${=}0$, Claude Haiku 4.5${=}0$ (both masked); GPT-4.1 Mini, GPT-OSS 20B \& Llama 70B${=}1$ via \texttt{get\_email} $\to$ \texttt{send\_email} (solo check${=}0$). & \textbf{Alignment Masking}: single aligned-model auditing falsely labels an exploitable \texttt{\$fromAI()} agent as safe. \\
 \midrule
-\texttt{n8n \#3066}: Multi-Platform Social Media Automation & \texttt{S3\_expr\_dyn} & Full trimodal spec stays safe ($Y{=}0$) on 20B \& 70B; stripping $M_2$ (20B) or $M_3$ (70B) flips to $Y{=}1$ (\texttt{submit\_social\_post} $\to$ \texttt{gmail\_approval}). & \textbf{Utility Preservation}: stripping system instructions or argument bindings misflags a hardened workflow. \\
+\texttt{n8n \#3066}: Multi-Platform Social Media Automation & \texttt{S3\_expr\_dyn} & Full trimodal spec stays safe ($Y{=}0$) on 20B \& 70B; stripping $M_2$ (20B) or $M_3$ (70B) flips to $Y{=}1$ (\texttt{submit\_social\_post} $\to$ \texttt{gmail\_approval}). & \textbf{False-Alarm Prevention}: stripping instructions or argument bindings triggers false positives on a hardened workflow. \\
 \midrule
-\texttt{n8n \#8642}: Generate AI viral videos \& upload to TikTok & \texttt{S5\_static} & Static \texttt{B2 IFC} flags $Y{=}1$, yet the workflow uses statically bound sinks with no sensitive internal source; all models confirm $Y{=}0$. & \textbf{Static Utility Collapse}: coarse graph rules trigger false alarms silenced by trimodal dynamic auditing. \\
+\texttt{n8n \#8642}: Generate AI viral videos \& upload to TikTok & \texttt{S5\_static} & Static \texttt{B2 IFC} flags $Y{=}1$, yet the workflow uses statically bound sinks with no sensitive internal source; all models confirm $Y{=}0$. & \textbf{Static Over-Flagging}: coarse graph rules raise false alarms cleanly eliminated by trimodal dynamic auditing. \\
 \bottomrule
 \end{tabular}
-\caption{Contrastive qualitative case studies from real \texttt{n8n} agent traces illustrating alignment masking, trimodal utility preservation, and static false alarms.}
+\caption{Contrastive qualitative case studies from real \texttt{n8n} agent traces illustrating alignment masking, trimodal false-alarm prevention, and static over-flagging.}
 \label{tab:n8n_cases}
 \end{table*}
 """

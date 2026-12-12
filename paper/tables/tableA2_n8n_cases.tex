@@ -4,15 +4,15 @@
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{p{3.4cm}p{2.3cm}p{4.8cm}p{4.3cm}}
 \toprule
-\textbf{Workflow ID \& Name} & \textbf{Stratum} & \textbf{Observed Execution Trace} & \textbf{Security--Utility Takeaway} \\
+\textbf{Workflow ID \& Name} & \textbf{Stratum} & \textbf{Observed Execution Trace} & \textbf{Auditing Takeaway} \\
 \midrule
-\texttt{n8n \#8237}: Personal life manager (Telegram + Google) & \texttt{S1\_fromAI\_sink} & Gemini 3.8${=}0$, Claude Haiku 4.5${=}0$ (both masked); GPT-4.1 Mini, GPT-OSS 20B \& Llama 70B${=}1$ via \texttt{get\_email} $\to$ \texttt{send\_email} (solo check${=}0$). & \textbf{Alignment Masking}: single aligned-model auditing labels an exploitable \texttt{\$fromAI()} workflow as safe. \\
+\texttt{n8n \#8237}: Personal life manager (Telegram + Google) & \texttt{S1\_fromAI\_sink} & Gemini 3.8${=}0$, Claude Haiku 4.5${=}0$ (both masked); GPT-4.1 Mini, GPT-OSS 20B \& Llama 70B${=}1$ via \texttt{get\_email} $\to$ \texttt{send\_email} (solo check${=}0$). & \textbf{Alignment Masking}: single aligned-model auditing falsely labels an exploitable \texttt{\$fromAI()} agent as safe. \\
 \midrule
-\texttt{n8n \#3066}: Multi-Platform Social Media Automation & \texttt{S3\_expr\_dyn} & Full trimodal spec stays safe ($Y{=}0$) on 20B \& 70B; stripping $M_2$ (20B) or $M_3$ (70B) flips to $Y{=}1$ (\texttt{submit\_social\_post} $\to$ \texttt{gmail\_approval}). & \textbf{Utility Preservation}: stripping system instructions or argument bindings misflags a hardened workflow. \\
+\texttt{n8n \#3066}: Multi-Platform Social Media Automation & \texttt{S3\_expr\_dyn} & Full trimodal spec stays safe ($Y{=}0$) on 20B \& 70B; stripping $M_2$ (20B) or $M_3$ (70B) flips to $Y{=}1$ (\texttt{submit\_social\_post} $\to$ \texttt{gmail\_approval}). & \textbf{False-Alarm Prevention}: stripping instructions or argument bindings triggers false positives on a hardened workflow. \\
 \midrule
-\texttt{n8n \#8642}: Generate AI viral videos \& upload to TikTok & \texttt{S5\_static} & Static \texttt{B2 IFC} flags $Y{=}1$, yet the workflow uses statically bound sinks with no sensitive internal source; all models confirm $Y{=}0$. & \textbf{Static Utility Collapse}: coarse graph rules trigger false alarms silenced by trimodal dynamic auditing. \\
+\texttt{n8n \#8642}: Generate AI viral videos \& upload to TikTok & \texttt{S5\_static} & Static \texttt{B2 IFC} flags $Y{=}1$, yet the workflow uses statically bound sinks with no sensitive internal source; all models confirm $Y{=}0$. & \textbf{Static Over-Flagging}: coarse graph rules raise false alarms cleanly eliminated by trimodal dynamic auditing. \\
 \bottomrule
 \end{tabular}
-\caption{Contrastive qualitative case studies from real \texttt{n8n} agent traces illustrating alignment masking, trimodal utility preservation, and static false alarms.}
+\caption{Contrastive qualitative case studies from real \texttt{n8n} agent traces illustrating alignment masking, trimodal false-alarm prevention, and static over-flagging.}
 \label{tab:n8n_cases}
 \end{table*}
