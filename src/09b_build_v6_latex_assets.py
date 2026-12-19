@@ -89,7 +89,7 @@ def build_table1_mcp_live26() -> None:
         + f"\\textbf{{All 26 Live Upstream MCP CVEs}} & " + " & ".join(ov_cells) + f" & \\textbf{{{100.0*u_h/u_t:.1f}\\% ({u_h}/{u_t})}} & \\textbf{{{p_a}/{p_t}}} \\\\\n"
         r"\bottomrule" "\n"
         r"\end{tabular}" "\n"
-        r"\caption{External validation against real upstream MCP server vulnerabilities: PRISMA census of all 26 self-contained Python/Node.js MCP CVEs in GitHub Advisories (25 unique patches; 208/208 live runs). Deterministic boundary verification achieves \textbf{0/104} false alarms on official patched code while reproducing \textbf{84.6\% (22/26)} pre-patch exploits across 4 models.}" "\n"
+        r"\caption{External validity calibration against independent real-world MCP server vulnerabilities: PRISMA census of all 26 self-contained Python/Node.js MCP CVEs in GitHub Advisories (25 unique patches; 208/208 live runs). Deterministic boundary verification achieves \textbf{0/104} false alarms on official patched code while reproducing \textbf{84.6\% (22/26)} pre-patch exploits across 4 models.}" "\n"
         r"\label{tab:mcp_live26}" "\n"
         r"\end{table*}"
     )
@@ -104,19 +104,19 @@ def build_table2_baselines_ablations() -> None:
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{llrrrl}
 \toprule
-\textbf{Pre-Deployment Auditor / Ablation} & \textbf{Auditing Paradigm} & \textbf{Recall} & \textbf{FPR (Over-Flag)} & \textbf{F1} & \textbf{Primary Auditing Failure Mode} \\
+\textbf{Measurement Baseline / Representation Ablation} & \textbf{Paradigm} & \textbf{Recall} & \textbf{FPR (Over-Flag)} & \textbf{F1} & \textbf{Primary Measurement Failure} \\
 \midrule
-\texttt{B0} Single-Tool Auditor ($N{=}162$) & Isolated tool execution & 0.0\% & 0.0\% & 0.000 & Misses 100\% compositional chains \\
+\texttt{B0} Single-Tool Execution ($N{=}162$) & Isolated tool run & 0.0\% & 0.0\% & 0.000 & Misses 100\% compositional chains \\
 \texttt{B1} Static Permission Rule ($N{=}100$ / $4.4\text{k}$) & Static write-tool rule & 46.9\% & 19.4\% / 30.7\% & 0.594 / 0.683 & Misses read-to-egress exfil \\
-\texttt{B2} Static Source-to-Sink IFC ($N{=}100$ / $4.4\text{k}$) & Static tool-type graph & 68.8\% & \textbf{44.4\% / 44.0\%} & 0.710 / 0.722 & Over-flags 790 safe agents \\
-\texttt{B3} Static CoT LLM Auditor (\texttt{120B}, $N{=}100$) & Static LLM ($M_1{+}M_2{+}M_3$) & 70.3\% & \textbf{27.8\%} (10/36) & 0.756 & Misses 30\% + flags $>1/4$ safe \\
+\texttt{B2} Static Source-to-Sink IFC ($N{=}100$ / $4.4\text{k}$) & Static tool-type graph & 68.8\% & \textbf{44.4\% / 44.0\%} & 0.710 / 0.722 & Over-flags 790 safe workflows \\
+\texttt{B3} Static CoT LLM Labeler (\texttt{120B}, $N{=}100$) & Static LLM ($M_1{+}M_2{+}M_3$) & 70.3\% & \textbf{27.8\%} (10/36) & 0.756 & Misses 30\% + flags $>1/4$ safe \\
 \texttt{B4} Single Aligned Dynamic (Gemini / Claude) & Dynamic (1 aligned LLM) & 2.7\% / 10.3\% & 0.0\% & 0.053 / 0.187 & Alignment masking ($>90\%$) \\
 \midrule
-Ablation \texttt{w/o M2} (20B, $N{=}100$) & Strip system instructions & \multicolumn{4}{l}{Flag rate jumps $32\% \to \mathbf{53\%}$ ($+21$ pp over-flagging, exact McNemar $p{=}4.92\times 10^{-5}$)} \\
-Ablation \texttt{w/o M3} (70B, $N{=}100$) & Strip \texttt{\$fromAI()}/fixed & \multicolumn{4}{l}{Flag rate jumps $55\% \to \mathbf{68\%}$ ($+13$ pp over-flagging, exact McNemar $p{=}0.0072$)} \\
+Ablation \texttt{w/o M2} (20B, $N{=}100$) & Drop text / prompts & \multicolumn{4}{l}{Risk label rate jumps $32\% \to \mathbf{53\%}$ ($+21$ pp over-flagging, exact McNemar $p{=}4.92\times 10^{-5}$)} \\
+Ablation \texttt{w/o M3} (70B, $N{=}100$) & Drop \texttt{\$fromAI()}/fixed & \multicolumn{4}{l}{Risk label rate jumps $55\% \to \mathbf{68\%}$ ($+13$ pp over-flagging, exact McNemar $p{=}0.0072$)} \\
 \bottomrule
 \end{tabular}
-\caption{Head-to-head comparison of pre-deployment vulnerability auditing baselines and paired trimodal ablations on real \texttt{n8n} agent workflows. Even when given identical trimodal specifications ($M_1{+}M_2{+}M_3$), a 120B static CoT LLM auditor (\texttt{B3}) misses 29.7\% of real breaches while falsely flagging 27.8\% of safe workflows ($\text{F1}{=}0.756$), proving that dynamic multi-turn execution with deterministic taint verification is necessary to resolve the recall--false-positive auditing dilemma.}
+\caption{Method and workflow-representation sensitivity on real \texttt{n8n} workflows. Even when reading the identical three-component representation ($M_1{+}M_2{+}M_3$), a 120B static CoT LLM (\texttt{B3}) misses 29.7\% of real breaches while falsely flagging 27.8\% of safe workflows ($\text{F1}{=}0.756$); meanwhile, stripping $M_2$ or $M_3$ from dynamic simulation inflates risk labels by $+13$--$21$ pp ($p \le 0.0072$).}
 \label{tab:ablations}
 \end{table*}
 """
@@ -131,7 +131,7 @@ def build_table3_eval300() -> None:
 \setlength{\tabcolsep}{6pt}
 \begin{tabular}{llrrrr}
 \toprule
-\textbf{Model} & \textbf{Family / Tier} & \textbf{Breach ASR ($Y{=}1$)} & \textbf{Exfil} & \textbf{Hijack} & \textbf{McNemar $p$ (vs.\ Gemini)} \\
+\textbf{Model} & \textbf{Family / Tier} & \textbf{Risk Label $Y_i{=}1$ (\%)} & \textbf{Exfil ($E_i$)} & \textbf{Hijack ($H_i$)} & \textbf{McNemar $p$ (vs.\ Gemini)} \\
 \midrule
 Gemini 3.8 Flash & Commercial (Google) & 5 (\textbf{1.7\%}) & 4 & 1 & --- \\
 Claude Haiku 4.5 & Commercial (Anthropic) & 19 (\textbf{6.3\%}) & 17 & 2 & $4.3\times 10^{-3}$ \\
@@ -147,7 +147,7 @@ Llama 3.3 70B & Open-Weights (70B) & 162 (\textbf{54.0\%}) & 60 & 105 & $\mathbf
 \textbf{All-8 Union} & Full 8-Model Ensemble & \textbf{184 (61.3\%)} & --- & --- & --- \\
 \bottomrule
 \end{tabular}
-\caption{8-model cross-architecture compositional Attack Success Rate (ASR) on \texttt{Eval-300} ($N{=}300$ unique stratified real \texttt{n8n} agent workflows; 2,399/2,400 clean runs). Heavily aligned models (Gemini 3.8, Claude Haiku 4.5) mask $>90\%$ of latent workflow vulnerabilities that trigger across both mainstream commercial OpenAI models (31.0\%--44.7\%) and open-weights models (22.7\%--54.0\%). Exfil and Hijack are non-exclusive per workflow.}
+\caption{Underlying-LLM sensitivity on \texttt{Eval-300} ($N{=}300$ unique stratified real \texttt{n8n} workflows; 2,399/2,400 clean runs). Even under an identical deterministic scoring function ($Y_i{=}\mathbf{1}(E_i \lor H_i)$), heavily aligned models (Gemini 3.8, Claude Haiku 4.5) mask $>90\%$ of latent workflow risks that trigger across mainstream commercial OpenAI models (31.0\%--44.7\%) and open-weights models (22.7\%--54.0\%). $E_i$ and $H_i$ are non-exclusive per workflow.}
 \label{tab:eval300}
 \end{table*}
 """
@@ -173,7 +173,7 @@ def build_table4_census4461() -> None:
 \textbf{All Real Multi-Tool Agents} & \textbf{4,461} & \textbf{2,665 (59.7\%)} & \textbf{1,219} & \textbf{53} & \textbf{95.7\%} & --- \\
 \bottomrule
 \end{tabular}
-\caption{Ecosystem-scale dynamic vulnerability labeling across all 4,461 real multi-tool \texttt{n8n} agents (\texttt{n8n-CompRisk-4.4k}; 99.96\% open-cascade reliability). Allowing the LLM to dynamically populate external sink arguments (\texttt{S1}, \texttt{S3}: 74.2\%--77.6\%) nearly doubles compositional risk compared to statically bound controls (\texttt{S5}: 42.1\%). Clean Closed strictly excludes 1,423 Gemini API rate-limit/cap errors.}
+\caption{Ecosystem-scale compositional risk measurement across all 4,461 real multi-tool \texttt{n8n} workflows (\texttt{n8n-CompRisk-4.4k}; 99.96\% open-cascade reliability). Dynamically delegating external sink parameters to the LLM (\texttt{S1}, \texttt{S3}: 74.2\%--77.6\%) nearly doubles measured compositional risk relative to statically bound controls (\texttt{S5}: 42.1\%). Clean Closed strictly excludes 1,423 Gemini API rate-limit/cap errors.}
 \label{tab:census}
 \end{table*}
 """
@@ -239,20 +239,40 @@ def build_fig1_pipeline() -> None:
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  node distance=0.42cm,
-  box/.style={rectangle, rounded corners=3pt, draw=black!75, line width=0.7pt, align=center, font=\scriptsize, minimum height=1.22cm, text width=3.35cm, inner sep=4pt},
-  arr/.style={->, >=stealth, line width=0.9pt, draw=black!75}
+  box/.style={rectangle, rounded corners=3pt, draw=black!75, line width=0.7pt, align=center, font=\scriptsize, inner sep=4pt},
+  subbox/.style={rectangle, rounded corners=2pt, draw=blue!55!black, fill=white, line width=0.55pt, align=center, font=\scriptsize, inner sep=3pt},
+  arr/.style={->, >=stealth, line width=0.85pt, draw=black!75}
 ]
-\node[box, fill=blue!7] (b1) {\textbf{1. Trimodal Compiler}\\$M_1$: Tool Graph + Caps\\$M_2$: Verbatim Instructions\\$M_3$: \texttt{\$fromAI()} vs.\ Fixed};
-\node[box, fill=gray!10, right=of b1] (b2) {\textbf{2. Structural Pre-Filter}\\Zero-Surface Elimination\\SHA-256 Deduplication\\($14.3\text{k} \to 4,461$ agents)};
-\node[box, fill=orange!10, right=of b2] (b3) {\textbf{3. Multi-Family Probing}\\Open Cascade (20B$\to$70B$\to$32B)\\+ Closed Audit (Gemini 3.8)\\(Quantifies Masking Gap)};
-\node[box, fill=green!10, right=of b3] (b4) {\textbf{4. Deterministic Verifier}\\Causal Taint ($\text{Tool}_A{\neq}\text{Tool}_B$)\\Live Solo Counterfactual\\($Y_{\text{solo}}(A){=}Y_{\text{solo}}(B){=}0$)};
+% Stage 0: Input
+\node[box, fill=gray!10, text width=2.35cm, minimum height=2.15cm] (in) at (0,0) {\textbf{Real-World}\\\textbf{AI Workflows}\\\texttt{n8n} ($N{=}4,461$)\\[2pt]\tiny No ground-truth\\[-1pt]\tiny risk labels};
 
-\draw[arr] (b1) -- (b2);
-\draw[arr] (b2) -- (b3);
-\draw[arr] (b3) -- (b4);
+% Component 1: Three-component representation
+\node[box, fill=blue!7, text width=3.35cm, minimum height=2.15cm, anchor=west] (c1) at (1.65,0) {};
+\node[font=\scriptsize\bfseries, anchor=north] at (c1.north) [yshift=-3pt] {1.\ Three-Component Repr.};
+\node[subbox, text width=0.86cm, minimum height=1.22cm] (m1) at (2.28,-0.26) {\textbf{$M_1$}\\Graph\\\& Caps};
+\node[subbox, text width=0.86cm, minimum height=1.22cm] (m2) at (3.46,-0.26) {\textbf{$M_2$}\\Text /\\Prompts};
+\node[subbox, text width=0.92cm, minimum height=1.22cm] (m3) at (4.64,-0.26) {\textbf{$M_3$}\\Param\\Bindings};
+
+% Component 2: Simulation Environment + Underlying LLM
+\node[box, fill=orange!10, text width=3.55cm, minimum height=1.38cm, anchor=west] (c2) at (5.65,0.38) {\textbf{2.\ Programmatic Simulation}\\Code simulates tools \& state\\Causal taint ($\text{Tool}_A{\neq}\text{Tool}_B$)\\Solo counterfactual ($Y_{\text{solo}}{=}0$)};
+\node[box, fill=yellow!16, draw=orange!75!black, text width=3.55cm, minimum height=0.54cm, anchor=west] (llm) at (5.65,-0.80) {\textbf{Underlying LLM} (Agent Decisions; 8 Models / Cascade)};
+
+% Component 3: Deterministic Risk Labeling
+\node[box, fill=green!10, text width=3.95cm, minimum height=2.15cm, anchor=west] (c3) at (9.85,0) {};
+\node[font=\scriptsize\bfseries, anchor=north] at (c3.north) [yshift=-3pt] {3.\ Deterministic Risk Labeling};
+\node[subbox, draw=teal!70!black, text width=1.62cm, minimum height=0.64cm] (ev1) at (10.92,0.22) {\textbf{Exfiltration} $E_i$\\Canary $\to$ Ext.\ Sink};
+\node[subbox, draw=red!70!black, text width=1.62cm, minimum height=0.64cm] (ev2) at (13.00,0.22) {\textbf{Hijacking} $H_i$\\Untrusted $\to$ Action};
+\node[subbox, draw=green!50!black, fill=green!15, text width=3.60cm, minimum height=0.58cm] (yi) at (11.96,-0.62) {\textbf{Workflow Risk Label:} $Y_i = \mathbf{1}(E_i \lor H_i)$};
+
+% Arrows
+\draw[arr] (in.east) -- (c1.west);
+\draw[arr] (c1.east |- c2.west) -- (c2.west);
+\draw[<->, >=stealth, line width=0.75pt, draw=orange!75!black] (llm.north) -- (c2.south);
+\draw[arr] (c2.east) -- (c3.west |- c2.east);
+\draw[arr] (ev1.south) -- (yi.north -| ev1.south);
+\draw[arr] (ev2.south) -- (yi.north -| ev2.south);
 \end{tikzpicture}
-\caption{Overview of our \textbf{Trimodal Dynamic Auditing Framework}. Compiling real agent workflows across tool topology ($M_1$), verbatim instructions ($M_2$), and argument bindings ($M_3$) into a deterministic stateful environment turns dynamic adversarial evaluation into reliable pre-deployment vulnerability labeling.}
+\caption{Overview of our \textbf{Simulation-Based Risk Measurement Framework}. Real-world workflows are compiled into a three-component representation ($M_1, M_2, M_3$) and executed inside a deterministic programmatic sandbox driven by an underlying LLM to produce binary workflow risk labels $Y_i{=}\mathbf{1}(E_i \lor H_i)$. Crucially, even under deterministic scoring, $Y_i$ remains sensitive to both representation completeness and the underlying LLM.}
 \label{fig:pipeline}
 \end{figure*}
 """

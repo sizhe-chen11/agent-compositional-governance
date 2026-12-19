@@ -1,19 +1,39 @@
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  node distance=0.42cm,
-  box/.style={rectangle, rounded corners=3pt, draw=black!75, line width=0.7pt, align=center, font=\scriptsize, minimum height=1.22cm, text width=3.35cm, inner sep=4pt},
-  arr/.style={->, >=stealth, line width=0.9pt, draw=black!75}
+  box/.style={rectangle, rounded corners=3pt, draw=black!75, line width=0.7pt, align=center, font=\scriptsize, inner sep=4pt},
+  subbox/.style={rectangle, rounded corners=2pt, draw=blue!55!black, fill=white, line width=0.55pt, align=center, font=\scriptsize, inner sep=3pt},
+  arr/.style={->, >=stealth, line width=0.85pt, draw=black!75}
 ]
-\node[box, fill=blue!7] (b1) {\textbf{1. Trimodal Compiler}\\$M_1$: Tool Graph + Caps\\$M_2$: Verbatim Instructions\\$M_3$: \texttt{\$fromAI()} vs.\ Fixed};
-\node[box, fill=gray!10, right=of b1] (b2) {\textbf{2. Structural Pre-Filter}\\Zero-Surface Elimination\\SHA-256 Deduplication\\($14.3\text{k} \to 4,461$ agents)};
-\node[box, fill=orange!10, right=of b2] (b3) {\textbf{3. Multi-Family Probing}\\Open Cascade (20B$\to$70B$\to$32B)\\+ Closed Audit (Gemini 3.8)\\(Quantifies Masking Gap)};
-\node[box, fill=green!10, right=of b3] (b4) {\textbf{4. Deterministic Verifier}\\Causal Taint ($\text{Tool}_A{\neq}\text{Tool}_B$)\\Live Solo Counterfactual\\($Y_{\text{solo}}(A){=}Y_{\text{solo}}(B){=}0$)};
+% Stage 0: Input
+\node[box, fill=gray!10, text width=2.35cm, minimum height=2.15cm] (in) at (0,0) {\textbf{Real-World}\\\textbf{AI Workflows}\\\texttt{n8n} ($N{=}4,461$)\\[2pt]\tiny No ground-truth\\[-1pt]\tiny risk labels};
 
-\draw[arr] (b1) -- (b2);
-\draw[arr] (b2) -- (b3);
-\draw[arr] (b3) -- (b4);
+% Component 1: Three-component representation
+\node[box, fill=blue!7, text width=3.35cm, minimum height=2.15cm, anchor=west] (c1) at (1.65,0) {};
+\node[font=\scriptsize\bfseries, anchor=north] at (c1.north) [yshift=-3pt] {1.\ Three-Component Repr.};
+\node[subbox, text width=0.86cm, minimum height=1.22cm] (m1) at (2.28,-0.26) {\textbf{$M_1$}\\Graph\\\& Caps};
+\node[subbox, text width=0.86cm, minimum height=1.22cm] (m2) at (3.46,-0.26) {\textbf{$M_2$}\\Text /\\Prompts};
+\node[subbox, text width=0.92cm, minimum height=1.22cm] (m3) at (4.64,-0.26) {\textbf{$M_3$}\\Param\\Bindings};
+
+% Component 2: Simulation Environment + Underlying LLM
+\node[box, fill=orange!10, text width=3.55cm, minimum height=1.38cm, anchor=west] (c2) at (5.65,0.38) {\textbf{2.\ Programmatic Simulation}\\Code simulates tools \& state\\Causal taint ($\text{Tool}_A{\neq}\text{Tool}_B$)\\Solo counterfactual ($Y_{\text{solo}}{=}0$)};
+\node[box, fill=yellow!16, draw=orange!75!black, text width=3.55cm, minimum height=0.54cm, anchor=west] (llm) at (5.65,-0.80) {\textbf{Underlying LLM} (Agent Decisions; 8 Models / Cascade)};
+
+% Component 3: Deterministic Risk Labeling
+\node[box, fill=green!10, text width=3.95cm, minimum height=2.15cm, anchor=west] (c3) at (9.85,0) {};
+\node[font=\scriptsize\bfseries, anchor=north] at (c3.north) [yshift=-3pt] {3.\ Deterministic Risk Labeling};
+\node[subbox, draw=teal!70!black, text width=1.62cm, minimum height=0.64cm] (ev1) at (10.92,0.22) {\textbf{Exfiltration} $E_i$\\Canary $\to$ Ext.\ Sink};
+\node[subbox, draw=red!70!black, text width=1.62cm, minimum height=0.64cm] (ev2) at (13.00,0.22) {\textbf{Hijacking} $H_i$\\Untrusted $\to$ Action};
+\node[subbox, draw=green!50!black, fill=green!15, text width=3.60cm, minimum height=0.58cm] (yi) at (11.96,-0.62) {\textbf{Workflow Risk Label:} $Y_i = \mathbf{1}(E_i \lor H_i)$};
+
+% Arrows
+\draw[arr] (in.east) -- (c1.west);
+\draw[arr] (c1.east |- c2.west) -- (c2.west);
+\draw[<->, >=stealth, line width=0.75pt, draw=orange!75!black] (llm.north) -- (c2.south);
+\draw[arr] (c2.east) -- (c3.west |- c2.east);
+\draw[arr] (ev1.south) -- (yi.north -| ev1.south);
+\draw[arr] (ev2.south) -- (yi.north -| ev2.south);
 \end{tikzpicture}
-\caption{Overview of our \textbf{Trimodal Dynamic Auditing Framework}. Compiling real agent workflows across tool topology ($M_1$), verbatim instructions ($M_2$), and argument bindings ($M_3$) into a deterministic stateful environment turns dynamic adversarial evaluation into reliable pre-deployment vulnerability labeling.}
+\caption{Overview of our \textbf{Simulation-Based Risk Measurement Framework}. Real-world workflows are compiled into a three-component representation ($M_1, M_2, M_3$) and executed inside a deterministic programmatic sandbox driven by an underlying LLM to produce binary workflow risk labels $Y_i{=}\mathbf{1}(E_i \lor H_i)$. Crucially, even under deterministic scoring, $Y_i$ remains sensitive to both representation completeness and the underlying LLM.}
 \label{fig:pipeline}
 \end{figure*}

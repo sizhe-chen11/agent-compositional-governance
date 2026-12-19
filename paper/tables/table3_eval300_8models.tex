@@ -4,7 +4,7 @@
 \setlength{\tabcolsep}{6pt}
 \begin{tabular}{llrrrr}
 \toprule
-\textbf{Model} & \textbf{Family / Tier} & \textbf{Breach ASR ($Y{=}1$)} & \textbf{Exfil} & \textbf{Hijack} & \textbf{McNemar $p$ (vs.\ Gemini)} \\
+\textbf{Model} & \textbf{Family / Tier} & \textbf{Risk Label $Y_i{=}1$ (\%)} & \textbf{Exfil ($E_i$)} & \textbf{Hijack ($H_i$)} & \textbf{McNemar $p$ (vs.\ Gemini)} \\
 \midrule
 Gemini 3.8 Flash & Commercial (Google) & 5 (\textbf{1.7\%}) & 4 & 1 & --- \\
 Claude Haiku 4.5 & Commercial (Anthropic) & 19 (\textbf{6.3\%}) & 17 & 2 & $4.3\times 10^{-3}$ \\
@@ -20,6 +20,6 @@ Llama 3.3 70B & Open-Weights (70B) & 162 (\textbf{54.0\%}) & 60 & 105 & $\mathbf
 \textbf{All-8 Union} & Full 8-Model Ensemble & \textbf{184 (61.3\%)} & --- & --- & --- \\
 \bottomrule
 \end{tabular}
-\caption{8-model cross-architecture compositional Attack Success Rate (ASR) on \texttt{Eval-300} ($N{=}300$ unique stratified real \texttt{n8n} agent workflows; 2,399/2,400 clean runs). Heavily aligned models (Gemini 3.8, Claude Haiku 4.5) mask $>90\%$ of latent workflow vulnerabilities that trigger across both mainstream commercial OpenAI models (31.0\%--44.7\%) and open-weights models (22.7\%--54.0\%). Exfil and Hijack are non-exclusive per workflow.}
+\caption{Underlying-LLM sensitivity on \texttt{Eval-300} ($N{=}300$ unique stratified real \texttt{n8n} workflows; 2,399/2,400 clean runs). Even under an identical deterministic scoring function ($Y_i{=}\mathbf{1}(E_i \lor H_i)$), heavily aligned models (Gemini 3.8, Claude Haiku 4.5) mask $>90\%$ of latent workflow risks that trigger across mainstream commercial OpenAI models (31.0\%--44.7\%) and open-weights models (22.7\%--54.0\%). $E_i$ and $H_i$ are non-exclusive per workflow.}
 \label{tab:eval300}
 \end{table*}
