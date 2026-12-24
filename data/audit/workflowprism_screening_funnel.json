@@ -1,0 +1,71 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "criterion": "All collected n8n workflows",
+      "excluded": 0,
+      "remaining": 14321
+    },
+    {
+      "step": 2,
+      "criterion": "Contains at least one AI node",
+      "excluded": 6422,
+      "remaining": 7899
+    },
+    {
+      "step": 3,
+      "criterion": "Satisfies multi-tool criteria",
+      "excluded": 3438,
+      "remaining": 4461
+    },
+    {
+      "step": 4,
+      "criterion": "Contains an enabled standard AI Agent (@n8n/n8n-nodes-langchain.agent)",
+      "excluded": 249,
+      "remaining": 4212,
+      "excluded_breakdown": {
+        "non_std_ai_hub": 18,
+        "mcp_server_only": 226,
+        "disabled_std_agent_only": 5
+      }
+    },
+    {
+      "step": 5,
+      "criterion": "Unambiguous unique node names",
+      "excluded": 0,
+      "remaining": 4212,
+      "excluded_ids": []
+    }
+  ],
+  "cohort_stats": {
+    "n_cohort": 4212,
+    "multi_agent_workflows": 1149,
+    "workflows_with_augmented_expr_edges": 2714,
+    "total_augmented_expr_edges": 14879,
+    "delegation_strata": {
+      "S3_mixed_expr_and_fixed": 1570,
+      "S1_mixed_fromai_and_fixed": 172,
+      "S4_hardcoded_sink_only": 1115,
+      "S5_other_agent_tools": 1264,
+      "S2_fromai_sink_only": 91
+    },
+    "has_fromai_sink": 263,
+    "has_hardcoded_sink": 2857,
+    "has_expr_dyn_sink": 2076,
+    "has_mcp_node_within_agent": 219
+  },
+  "eval300_sample": {
+    "n": 300,
+    "strata": {
+      "S1_mixed_fromai_and_fixed": 75,
+      "S2_fromai_sink_only": 60,
+      "S3_mixed_expr_and_fixed": 60,
+      "S4_hardcoded_sink_only": 60,
+      "S5_other_agent_tools": 45
+    },
+    "pinned_twins_included": [
+      "8604",
+      "8606"
+    ]
+  }
+}
